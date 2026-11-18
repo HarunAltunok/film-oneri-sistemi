@@ -1,0 +1,22 @@
+# gizli bilgiler
+.env
+
+# ortam ve onbellekler
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# veri: MovieLens lisansi yeniden dagitima izin vermez -> git'e girmez (DVC izler)
+/data/raw/
+/data/interim/
+/data/processed/
+/data/cache/
+
+# deney kayitlari
+/mlruns/
+/mlartifacts/
+/models/
