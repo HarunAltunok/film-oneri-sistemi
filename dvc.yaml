@@ -1,0 +1,137 @@
+# Veri pipeline'i. Tamamini calistirmak:  dvc repro
+# Yalnizca degisen asamalar yeniden calisir. Akis:  dvc dag
+# TMDB asamalari anahtar (.env) eklendikten sonra zorla yenilenir:  dvc repro -f tmdb_ml tmdb_new
+stages:
+  download:
+    cmd: python -m filmrec.data.download
+    deps:
+      - src/filmrec/data/download.py
+    params:
+      - data.url
+    outs:
+      - data/raw/ml-25m
+
+  explore:
+    cmd: python -m filmrec.data.explore
+    deps:
+      - src/filmrec/data/explore.py
+      - data/raw/ml-25m
+    metrics:
+      - reports/explore/stats.json:
+          cache: false
+    plots:
+      - reports/explore/puan_yillara_gore.png:
+          cache: false
+      - reports/explore/uzun_kuyruk.png:
+          cache: false
+      - reports/explore/esik_egrisi.png:
+          cache: false
+      - reports/explore/puan_dagilimi.png:
+          cache: false
+
+  filter:
+    cmd: python -m filmrec.data.filter
+    deps:
+      - src/filmrec/data/filter.py
+      - src/filmrec/data/schemas.py
+      - data/raw/ml-25m/ratings.csv
+    params:
+      - seed
+      - filter
+    outs:
+      - data/interim/ratings.parquet
+      - data/interim/items_ml.parquet
+      - data/interim/users.parquet
+    metrics:
+      - reports/filter/stats.json:
+          cache: false
+
+  catalog_ml:
+    cmd: python -m filmrec.data.catalog_ml
+    deps:
+      - src/filmrec/data/catalog_ml.py
+      - data/interim/items_ml.parquet
+      - data/raw/ml-25m/movies.csv
+      - data/raw/ml-25m/links.csv
+    outs:
+      - data/interim/catalog_ml.parquet
+    metrics:
+      - reports/catalog_ml/stats.json:
+          cache: false
+
+  genome:
+    cmd: python -m filmrec.data.genome
+    deps:
+      - src/filmrec/data/genome.py
+      - data/interim/items_ml.parquet
+      - data/raw/ml-25m/genome-scores.csv
+      - data/raw/ml-25m/genome-tags.csv
+    outs:
+      - data/processed/genome.npz
+      - data/processed/genome_tags.parquet
+      - data/interim/genome_top.parquet
+    metrics:
+      - reports/genome/stats.json:
+          cache: false
+
+  tmdb_ml:
+    cmd: python -m filmrec.data.tmdb_ml
+    deps:
+      - src/filmrec/data/tmdb.py
+      - src/filmrec/data/tmdb_ml.py
+      - data/interim/catalog_ml.parquet
+    params:
+      - tmdb.workers
+    outs:
+      - data/interim/tmdb_ml.parquet
+    metrics:
+      - reports/tmdb_ml/stats.json:
+          cache: false
+
+  tmdb_new:
+    cmd: python -m filmrec.data.tmdb_new
+    deps:
+      - src/filmrec/data/tmdb.py
+      - src/filmrec/data/tmdb_new.py
+      - data/interim/catalog_ml.parquet
+    params:
+      - tmdb
+    outs:
+      - data/interim/tmdb_new.parquet
+    metrics:
+      - reports/tmdb_new/stats.json:
+          cache: false
+
+  merge:
+    cmd: python -m filmrec.data.merge
+    deps:
+      - src/filmrec/data/merge.py
+      - src/filmrec/data/schemas.py
+      - data/interim/catalog_ml.parquet
+      - data/interim/genome_top.parquet
+      - data/interim/tmdb_ml.parquet
+      - data/interim/tmdb_new.parquet
+    outs:
+      - data/processed/films.parquet
+    metrics:
+      - reports/merge/stats.json:
+          cache: false
+
+  split:
+    cmd: python -m filmrec.data.split
+    deps:
+      - src/filmrec/data/split.py
+      - src/filmrec/data/schemas.py
+      - data/interim/ratings.parquet
+    params:
+      - seed
+      - split
+    outs:
+      - data/processed/ratings_fit.parquet
+      - data/processed/ratings_val.parquet
+      - data/processed/ratings_test.parquet
+      - data/processed/eval_users.parquet
+      - data/processed/cold_items.parquet
+    metrics:
+      - reports/split/stats.json:
+          cache: false

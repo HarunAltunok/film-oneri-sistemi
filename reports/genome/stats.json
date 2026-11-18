@@ -1,0 +1,64 @@
+{
+  "films_with_genome": 13170,
+  "films_total": 13172,
+  "coverage": 0.999848162769511,
+  "tags": 1128,
+  "matrix_mb": 59.42304,
+  "examples": [
+    {
+      "item": 0,
+      "top_tags": [
+        "toys",
+        "computer animation",
+        "pixar animation",
+        "kids and family",
+        "animation"
+      ],
+      "movieId": 1
+    },
+    {
+      "item": 1,
+      "top_tags": [
+        "adventure",
+        "children",
+        "fantasy",
+        "kids",
+        "special effects"
+      ],
+      "movieId": 2
+    },
+    {
+      "item": 2,
+      "top_tags": [
+        "sequel",
+        "good sequel",
+        "sequels",
+        "comedy",
+        "original"
+      ],
+      "movieId": 3
+    },
+    {
+      "item": 3,
+      "top_tags": [
+        "women",
+        "chick flick",
+        "divorce",
+        "girlie movie",
+        "romantic"
+      ],
+      "movieId": 4
+    },
+    {
+      "item": 4,
+      "top_tags": [
+        "sequel",
+        "good sequel",
+        "father daughter relationship",
+        "sequels",
+        "pregnancy"
+      ],
+      "movieId": 5
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "params": {
+    "min_item_ratings": 50,
+    "min_user_ratings": 20,
+    "min_rating_year": null,
+    "max_users": null
+  },
+  "before": {
+    "ratings": 25000095,
+    "films": 59047,
+    "users": 162541
+  },
+  "after": {
+    "ratings": 24639412,
+    "films": 13172,
+    "users": 162242
+  },
+  "kept_share": {
+    "ratings": 0.9855727348236076,
+    "films": 0.22307653225396717,
+    "users": 0.9981604641290505
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "ratings": 24639608,
+      "films": 13176,
+      "users": 162242
+    },
+    {
+      "round": 2,
+      "ratings": 24639412,
+      "films": 13172,
+      "users": 162242
+    },
+    {
+      "round": 3,
+      "ratings": 24639412,
+      "films": 13172,
+      "users": 162242
+    }
+  ],
+  "sparsity_after": 0.9884703711771448
+}

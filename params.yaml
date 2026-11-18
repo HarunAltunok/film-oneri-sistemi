@@ -1,0 +1,25 @@
+# Tum ayarlar burada. DVC bu dosyayi izler: bir deger degisince yalnizca ondan etkilenen asamalar yeniden calisir.
+seed: 42
+
+data:
+  url: https://files.grouplens.org/datasets/movielens/ml-25m.zip
+
+filter:
+  min_item_ratings: 50      # bir filmin KNN icin guvenilir olmasi icin gereken en az puan
+  min_user_ratings: 20      # ML-25M zaten >=20 garanti eder; filtreden sonra tekrar uygulanir
+  min_rating_year: null     # puan zamani alt siniri (ornek 2010); null = tamami
+  max_users: null           # rastgele kullanici ornegi (hiz/bellek); null = tamami
+
+split:
+  test_frac: 0.2            # her kullanicinin en yeni %20 puani -> test
+  val_frac: 0.1             # kalanin en yeni %10'u -> dogrulama (ayar secimi)
+  cold_item_frac: 0.05      # yeni-film simulasyonu icin egitimden tamamen saklanan filmler
+  eval_users: 10000         # degerlendirmede kullanilan rastgele test kullanicisi sayisi
+
+tmdb:
+  language: tr-TR
+  fallback_language: en-US
+  new_films_from: "2020-01-01"
+  new_films_to: "2026-12-31"
+  min_vote_count: 500
+  workers: 8

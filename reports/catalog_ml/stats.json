@@ -1,0 +1,59 @@
+{
+  "films": 13172,
+  "missing_year": 17,
+  "missing_tmdb_id": 12,
+  "duplicate_tmdb_id": 8,
+  "no_genre": 38,
+  "with_alt_title": 1639,
+  "article_moved": 3756,
+  "examples": [
+    {
+      "title_raw": "American President, The (1995)",
+      "title": "The American President",
+      "alt_title": NaN,
+      "year": 1995
+    },
+    {
+      "title_raw": "City of Lost Children, The (Cité des enfants perdus, La) (1995)",
+      "title": "The City of Lost Children",
+      "alt_title": "La Cité des enfants perdus",
+      "year": 1995
+    },
+    {
+      "title_raw": "Twelve Monkeys (a.k.a. 12 Monkeys) (1995)",
+      "title": "Twelve Monkeys",
+      "alt_title": "12 Monkeys",
+      "year": 1995
+    },
+    {
+      "title_raw": "Seven (a.k.a. Se7en) (1995)",
+      "title": "Seven",
+      "alt_title": "Se7en",
+      "year": 1995
+    },
+    {
+      "title_raw": "Usual Suspects, The (1995)",
+      "title": "The Usual Suspects",
+      "alt_title": NaN,
+      "year": 1995
+    },
+    {
+      "title_raw": "Big Green, The (1995)",
+      "title": "The Big Green",
+      "alt_title": NaN,
+      "year": 1995
+    },
+    {
+      "title_raw": "Postman, The (Postino, Il) (1994)",
+      "title": "The Postman",
+      "alt_title": "Il Postino",
+      "year": 1994
+    },
+    {
+      "title_raw": "Confessional, The (Confessionnal, Le) (1995)",
+      "title": "The Confessional",
+      "alt_title": "Le Confessionnal",
+      "year": 1995
+    }
+  ]
+}

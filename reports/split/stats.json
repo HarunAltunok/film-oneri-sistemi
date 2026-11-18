@@ -1,0 +1,26 @@
+{
+  "params": {
+    "test_frac": 0.2,
+    "val_frac": 0.1,
+    "cold_item_frac": 0.05,
+    "eval_users": 10000
+  },
+  "sizes": {
+    "fit": 17868521,
+    "val": 1905357,
+    "test": 4865534
+  },
+  "shares": {
+    "fit": 0.7252007880707543,
+    "val": 0.07732964569122022,
+    "test": 0.19746956623802547
+  },
+  "users_with_test": 162242,
+  "eval_users": 10000,
+  "cold_items": 658,
+  "leakage_users": {
+    "fit_after_val": 0,
+    "val_after_test": 0
+  },
+  "test_relevant_share_ge4": 0.46977597936834886
+}

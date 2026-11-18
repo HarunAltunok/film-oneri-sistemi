@@ -10,13 +10,17 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
-# veri: MovieLens lisansi yeniden dagitima izin vermez -> git'e girmez (DVC izler)
-/data/raw/
-/data/interim/
-/data/processed/
+# veri: MovieLens lisansi yeniden dagitima izin vermez -> git'e girmez.
+# Pipeline ciktilarini DVC izler ve kendi .gitignore satirlarini ekler; bunlar DVC disi dosyalar:
+/data/raw/*.zip
+/data/raw/*.md5
+/data/raw/*.part
 /data/cache/
 
 # deney kayitlari
 /mlruns/
 /mlartifacts/
 /models/
+
+# ders belgeleri (proje ciktisi degil)
+/*.pdf

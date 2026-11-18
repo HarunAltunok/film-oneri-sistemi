@@ -1,0 +1,21 @@
+Metadata-Version: 2.4
+Name: filmrec
+Version: 0.2.0
+Summary: EBLG463 bonus final: MovieLens 25M + Tag Genome + TMDB ile KNN tabanli film oneri sistemi
+Requires-Python: >=3.11
+Requires-Dist: numpy>=2.0
+Requires-Dist: pandas>=2.2
+Requires-Dist: pyarrow>=16
+Requires-Dist: scipy>=1.13
+Requires-Dist: scikit-learn>=1.5
+Requires-Dist: matplotlib>=3.9
+Requires-Dist: pandera>=0.20
+Requires-Dist: pyyaml>=6
+Requires-Dist: python-dotenv>=1.0
+Requires-Dist: requests>=2.32
+Provides-Extra: mlops
+Requires-Dist: dvc>=3.50; extra == "mlops"
+Requires-Dist: mlflow>=2.15; extra == "mlops"
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: ruff>=0.6; extra == "dev"
