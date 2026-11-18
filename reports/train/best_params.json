@@ -1,0 +1,20 @@
+{
+  "best_hybrid": {
+    "k": 50,
+    "shrink": 100.0,
+    "gamma": 0.25,
+    "tau": 365.0,
+    "val_ndcg": 0.08650103771128652
+  },
+  "best_cf": {
+    "k": 50,
+    "shrink": 100.0,
+    "gamma": 0.0,
+    "tau": 365.0,
+    "val_ndcg": 0.08620860851682353
+  },
+  "val_ndcg_popularity": 0.05017748789719321,
+  "genome_scale": 0.14107929107889572,
+  "tune_users": 5000,
+  "mlflow_run_id": "efef865de72040e2acbd959541d68eba"
+}

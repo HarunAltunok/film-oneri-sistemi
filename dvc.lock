@@ -297,3 +297,222 @@ stages:
       hash: md5
       md5: 4a734389033db67d6ce3a22e0859e4a6
       size: 506
+  train:
+    cmd: python -m filmrec.train
+    deps:
+    - path: data/processed/eval_users.parquet
+      hash: md5
+      md5: 0a6e467ec01189b475a2130d1a6a3db6
+      size: 58706
+    - path: data/processed/genome.npz
+      hash: md5
+      md5: 8f1a74d1cdb4687f8ada2c1ea8685da4
+      size: 29987652
+    - path: data/processed/ratings_fit.parquet
+      hash: md5
+      md5: f1dc4f282468de59f4dddd49b2eb9c3e
+      size: 112247382
+    - path: data/processed/ratings_val.parquet
+      hash: md5
+      md5: 25f100de1b3a58bb403a35ce77e70f5c
+      size: 14428314
+    - path: src/filmrec/models
+      hash: md5
+      md5: d9284dc7fba16a545c773edc2fd316a9.dir
+      size: 21062
+      nfiles: 5
+    - path: src/filmrec/train.py
+      hash: md5
+      md5: 5c17ec4d7a7731e6ef23406244eb32ec
+      size: 4654
+    params:
+      params.yaml:
+        model.grid:
+          k:
+          - 50
+          - 100
+          - 200
+          shrink:
+          - 0
+          - 25
+          - 100
+          gamma:
+          - 0.0
+          - 0.25
+          - 0.5
+          - 1.0
+          tau:
+          - 
+          - 365
+        model.k_eval: 10
+        model.rel_threshold: 4.0
+        model.similarity: adjusted
+        model.tune_users: 5000
+        seed: 42
+    outs:
+    - path: reports/train/best_params.json
+      hash: md5
+      md5: 368c56d507c0a8f2acfa67fce00337fb
+      size: 421
+    - path: reports/train/grid.csv
+      hash: md5
+      md5: ea285a81606a01abd1d87177a8393a0c
+      size: 11313
+    - path: reports/train/izgara.png
+      hash: md5
+      md5: c4d69115e454e0cdda468b0e59df2962
+      size: 24661
+  evaluate:
+    cmd: python -m filmrec.evaluate
+    deps:
+    - path: data/processed/cold_items.parquet
+      hash: md5
+      md5: a8d558f044b40da8ed664ed044cf0aa1
+      size: 4632
+    - path: data/processed/eval_users.parquet
+      hash: md5
+      md5: 0a6e467ec01189b475a2130d1a6a3db6
+      size: 58706
+    - path: data/processed/genome.npz
+      hash: md5
+      md5: 8f1a74d1cdb4687f8ada2c1ea8685da4
+      size: 29987652
+    - path: data/processed/ratings_fit.parquet
+      hash: md5
+      md5: f1dc4f282468de59f4dddd49b2eb9c3e
+      size: 112247382
+    - path: data/processed/ratings_test.parquet
+      hash: md5
+      md5: cf75ae0064a7204ec53e073167640981
+      size: 34074169
+    - path: data/processed/ratings_val.parquet
+      hash: md5
+      md5: 25f100de1b3a58bb403a35ce77e70f5c
+      size: 14428314
+    - path: reports/train/best_params.json
+      hash: md5
+      md5: 368c56d507c0a8f2acfa67fce00337fb
+      size: 421
+    - path: reports/train/grid.csv
+      hash: md5
+      md5: ea285a81606a01abd1d87177a8393a0c
+      size: 11313
+    - path: src/filmrec/evaluate.py
+      hash: md5
+      md5: fac63c1c0e1ba6a552b191a41aa72e70
+      size: 8232
+    - path: src/filmrec/models
+      hash: md5
+      md5: d9284dc7fba16a545c773edc2fd316a9.dir
+      size: 21062
+      nfiles: 5
+    params:
+      params.yaml:
+        model:
+          similarity: adjusted
+          rel_threshold: 4.0
+          k_eval: 10
+          tune_users: 5000
+          grid:
+            k:
+            - 50
+            - 100
+            - 200
+            shrink:
+            - 0
+            - 25
+            - 100
+            gamma:
+            - 0.0
+            - 0.25
+            - 0.5
+            - 1.0
+            tau:
+            - 
+            - 365
+          user_knn:
+            k: 100
+            shrink: 10
+            pool: 30000
+          bootstrap: 1000
+          gamma_cold_sweep:
+          - 
+          - 1.0
+          - 2.0
+          - 4.0
+          export_neighbors: 50
+        seed: 42
+    outs:
+    - path: reports/evaluate/karsilastirma.png
+      hash: md5
+      md5: b67a92068367248d1bbe38f45783ab0a
+      size: 29899
+    - path: reports/evaluate/metrics.json
+      hash: md5
+      md5: 511e979b171da09aea6991df0f7144f5
+      size: 4917
+    - path: reports/evaluate/models.csv
+      hash: md5
+      md5: 5da4ff7e14364559cd305fc6c5f4111f
+      size: 942
+    - path: reports/evaluate/yeni_film_odunlesimi.png
+      hash: md5
+      md5: eff0b2b7df3de0d42cc6532cc622a839
+      size: 31460
+  export:
+    cmd: python -m filmrec.export
+    deps:
+    - path: data/processed/films.parquet
+      hash: md5
+      md5: 1a83100da695c6ae38f565074c1df0fb
+      size: 919377
+    - path: data/processed/genome.npz
+      hash: md5
+      md5: 8f1a74d1cdb4687f8ada2c1ea8685da4
+      size: 29987652
+    - path: data/processed/ratings_fit.parquet
+      hash: md5
+      md5: f1dc4f282468de59f4dddd49b2eb9c3e
+      size: 112247382
+    - path: data/processed/ratings_test.parquet
+      hash: md5
+      md5: cf75ae0064a7204ec53e073167640981
+      size: 34074169
+    - path: data/processed/ratings_val.parquet
+      hash: md5
+      md5: 25f100de1b3a58bb403a35ce77e70f5c
+      size: 14428314
+    - path: reports/evaluate/metrics.json
+      hash: md5
+      md5: 511e979b171da09aea6991df0f7144f5
+      size: 4917
+    - path: reports/train/grid.csv
+      hash: md5
+      md5: ea285a81606a01abd1d87177a8393a0c
+      size: 11313
+    - path: src/filmrec/export.py
+      hash: md5
+      md5: 5ca99f1c9653c26a20f40d264a793b8b
+      size: 4664
+    - path: src/filmrec/models
+      hash: md5
+      md5: d9284dc7fba16a545c773edc2fd316a9.dir
+      size: 21062
+      nfiles: 5
+    params:
+      params.yaml:
+        model.export_neighbors: 50
+        model.similarity: adjusted
+    outs:
+    - path: models/items.parquet
+      hash: md5
+      md5: a1379aeecc877d03facfa38350f69995
+      size: 1014015
+    - path: models/model_card.json
+      hash: md5
+      md5: 5766d1af8bdade288afe35f342ce36d5
+      size: 1689
+    - path: models/neighbors.parquet
+      hash: md5
+      md5: fcaa733b98e67fd3c6b3024451f65423
+      size: 13087187

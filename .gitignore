@@ -17,10 +17,10 @@ __pycache__/
 /data/raw/*.part
 /data/cache/
 
-# deney kayitlari
+# deney kayitlari (MLflow) - model ciktilarini (models/) DVC izler
 /mlruns/
 /mlartifacts/
-/models/
+/mlflow.db
 
 # ders belgeleri (proje ciktisi degil)
 /*.pdf

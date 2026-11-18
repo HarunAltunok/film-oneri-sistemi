@@ -1,0 +1,173 @@
+{
+  "settings": {
+    "best_overall": {
+      "k": 50,
+      "shrink": 100.0,
+      "gamma": 0.25,
+      "tau": 365.0,
+      "val_ndcg": 0.08650103771128652
+    },
+    "classic": {
+      "k": 50,
+      "shrink": 100.0,
+      "gamma": 0.0,
+      "tau": 365.0,
+      "val_ndcg": 0.08620860851682353
+    },
+    "hybrid": {
+      "k": 50,
+      "shrink": 100.0,
+      "gamma": 0.25,
+      "tau": 365.0,
+      "val_ndcg": 0.0865010377112865
+    },
+    "eval_users": 10000,
+    "cold_items": 658
+  },
+  "test": {
+    "Populerlik": {
+      "ndcg@10": 0.07273205183565615,
+      "precision@10": 0.05536024644970894,
+      "recall@10": 0.055574364960193634,
+      "hit@10": 0.31732243229432805,
+      "coverage": 0.013058001822046765,
+      "novelty": 1.5420392279948147,
+      "head_share": 1.0,
+      "n_users": 9785
+    },
+    "User-KNN": {
+      "ndcg@10": 0.12630221140403636,
+      "precision@10": 0.09482882171869278,
+      "recall@10": 0.10287462174892426,
+      "hit@10": 0.4813490035769034,
+      "coverage": 0.05412997266929851,
+      "novelty": 2.1623382235268647,
+      "head_share": 0.9998467041389882,
+      "n_users": 9785
+    },
+    "Item-KNN (klasik)": {
+      "ndcg@10": 0.12393711839554443,
+      "precision@10": 0.09505365788936615,
+      "recall@10": 0.09100226312875748,
+      "hit@10": 0.47112927950945327,
+      "coverage": 0.17810507136349832,
+      "novelty": 2.8337971291236883,
+      "head_share": 0.9896780786918753,
+      "n_users": 9785,
+      "rmse": 0.8700682520866394,
+      "mae": 0.6628719568252563
+    },
+    "Icerik-KNN (Genome)": {
+      "ndcg@10": 0.06199645433647449,
+      "precision@10": 0.047112926840782166,
+      "recall@10": 0.04118333011865616,
+      "hit@10": 0.3040367910066428,
+      "coverage": 0.4337230488915882,
+      "novelty": 5.143935185397013,
+      "head_share": 0.761246806336229,
+      "n_users": 9785
+    },
+    "Hibrit-KNN": {
+      "ndcg@10": 0.12390537256335131,
+      "precision@10": 0.0949207991361618,
+      "recall@10": 0.09087808430194855,
+      "hit@10": 0.47102708226877876,
+      "coverage": 0.18721530519283328,
+      "novelty": 2.8464997562589573,
+      "head_share": 0.9877261113949921,
+      "n_users": 9785,
+      "rmse": 0.8691132664680481,
+      "mae": 0.6620587110519409
+    }
+  },
+  "bootstrap": {
+    "Item-KNN (klasik) - Populerlik": {
+      "diff": 0.051205066559888275,
+      "ci_low": 0.047874783073460415,
+      "ci_high": 0.05484069059041028,
+      "significant": true,
+      "n_users": 9785
+    },
+    "Item-KNN (klasik) - User-KNN": {
+      "diff": -0.002365093008491955,
+      "ci_low": -0.005392793241595255,
+      "ci_high": 0.0005855415552786354,
+      "significant": false,
+      "n_users": 9785
+    },
+    "Hibrit-KNN - Item-KNN (klasik)": {
+      "diff": -3.174583219309807e-05,
+      "ci_low": -0.0002847440139714436,
+      "ci_high": 0.0002426219239240802,
+      "significant": false,
+      "n_users": 9785
+    },
+    "Icerik-KNN (Genome) - Populerlik": {
+      "diff": -0.01073559749918166,
+      "ci_low": -0.013851466528226443,
+      "ci_high": -0.007469022922894698,
+      "significant": true,
+      "n_users": 9785
+    }
+  },
+  "cold_start": {
+    "Populerlik": {
+      "tum_katalog_recall@10": 0.0,
+      "tum_katalog_hit@10": 0.0,
+      "yeni_raf_ndcg@10": 0.008296863186984495,
+      "yeni_raf_recall@10": 0.01699555478990078,
+      "n_users": 3948
+    },
+    "Item-KNN (klasik)": {
+      "tum_katalog_recall@10": 0.0,
+      "tum_katalog_hit@10": 0.0,
+      "yeni_raf_ndcg@10": 0.008296863186984495,
+      "yeni_raf_recall@10": 0.01699555478990078,
+      "n_users": 3948
+    },
+    "Icerik-KNN (Genome)": {
+      "tum_katalog_recall@10": 0.02937755361199379,
+      "tum_katalog_hit@10": 0.04584599797365755,
+      "yeni_raf_ndcg@10": 0.11229907269386549,
+      "yeni_raf_recall@10": 0.1961185485124588,
+      "n_users": 3948
+    },
+    "Hibrit-KNN": {
+      "tum_katalog_recall@10": 0.0,
+      "tum_katalog_hit@10": 0.0,
+      "yeni_raf_ndcg@10": 0.11229907269386549,
+      "yeni_raf_recall@10": 0.1961185485124588,
+      "n_users": 3948
+    }
+  },
+  "gamma_cold_tradeoff": [
+    {
+      "gamma_cold": null,
+      "yeni_film_recall@10": 0.0,
+      "yeni_film_hit@10": 0.0,
+      "genel_ndcg@10": 0.12167095148743845,
+      "coverage": 0.18258426966292135
+    },
+    {
+      "gamma_cold": 1.0,
+      "yeni_film_recall@10": 0.005327592603862286,
+      "yeni_film_hit@10": 0.007852077001013171,
+      "genel_ndcg@10": 0.1200384308182634,
+      "coverage": 0.18205283935621014
+    },
+    {
+      "gamma_cold": 2.0,
+      "yeni_film_recall@10": 0.04764886572957039,
+      "yeni_film_hit@10": 0.07598784194528875,
+      "genel_ndcg@10": 0.10422517383472849,
+      "coverage": 0.14682660188278165
+    },
+    {
+      "gamma_cold": 4.0,
+      "yeni_film_recall@10": 0.17405855655670166,
+      "yeni_film_hit@10": 0.25354609929078015,
+      "genel_ndcg@10": 0.04163105357431394,
+      "coverage": 0.089356210142727
+    }
+  ]
+}

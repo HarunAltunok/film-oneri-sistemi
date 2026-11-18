@@ -16,6 +16,24 @@ split:
   cold_item_frac: 0.05      # yeni-film simulasyonu icin egitimden tamamen saklanan filmler
   eval_users: 10000         # degerlendirmede kullanilan rastgele test kullanicisi sayisi
 
+model:
+  similarity: adjusted      # davranis benzerligi: adjusted (kullanici ortalamasi cikarilmis) | cosine
+  rel_threshold: 4.0        # testte >= bu puan "begendi" sayilir
+  k_eval: 10                # ilk-10 oneri listesi
+  tune_users: 5000          # izgara aramasinda kullanilan dogrulama kullanicisi
+  grid:
+    k: [50, 100, 200]       # komsu sayisi
+    shrink: [0, 25, 100]    # lambda: n_ij / (n_ij + lambda)
+    gamma: [0.0, 0.25, 0.5, 1.0]   # icerige dogru buzulme agirligi (0 = klasik KNN)
+    tau: [null, 365]        # yakinlik agirligi (gun); null = yok
+  user_knn:
+    k: 100
+    shrink: 10
+    pool: 30000
+  bootstrap: 1000
+  gamma_cold_sweep: [null, 1.0, 2.0, 4.0]   # yeni film agirligi: yeni filmleri ana listeye sokma <-> genel kalite
+  export_neighbors: 50      # web sitesi icin film basina saklanan komsu
+
 tmdb:
   language: tr-TR
   fallback_language: en-US

@@ -1,0 +1,55 @@
+{
+  "model": "Hibrit-KNN (icerige buzulen item-KNN)",
+  "formula": "s_ij = w*S_cf + (1-w)*gamma*S_genome,  w = n_ij/(n_ij+lambda);  skor(u,i) = sum_j s_ij*(r_uj-mu_u)",
+  "params": {
+    "k": 50,
+    "shrink": 100.0,
+    "gamma": 0.25,
+    "tau": 365.0,
+    "val_ndcg": 0.0865010377112865,
+    "similarity": "adjusted",
+    "neighbors_kept": 50,
+    "genome_scale": 0.14116645794698107
+  },
+  "global_mean": 3.540292501449585,
+  "user_mean_shrink": 5.0,
+  "trained_on": {
+    "ratings": 24639412,
+    "users": 162242,
+    "films": 13172,
+    "ratings_until": "2019-11-21"
+  },
+  "test_metrics": {
+    "ndcg@10": 0.12390537256335131,
+    "precision@10": 0.0949207991361618,
+    "recall@10": 0.09087808430194855,
+    "hit@10": 0.47102708226877876,
+    "coverage": 0.18721530519283328,
+    "novelty": 2.8464997562589573,
+    "head_share": 0.9877261113949921,
+    "n_users": 9785,
+    "rmse": 0.8691132664680481,
+    "mae": 0.6620587110519409
+  },
+  "test_metrics_classic": {
+    "ndcg@10": 0.12393711839554443,
+    "precision@10": 0.09505365788936615,
+    "recall@10": 0.09100226312875748,
+    "hit@10": 0.47112927950945327,
+    "coverage": 0.17810507136349832,
+    "novelty": 2.8337971291236883,
+    "head_share": 0.9896780786918753,
+    "n_users": 9785,
+    "rmse": 0.8700682520866394,
+    "mae": 0.6628719568252563
+  },
+  "cold_start": {
+    "tum_katalog_recall@10": 0.0,
+    "tum_katalog_hit@10": 0.0,
+    "yeni_raf_ndcg@10": 0.11229907269386549,
+    "yeni_raf_recall@10": 0.1961185485124588,
+    "n_users": 3948
+  },
+  "created_at": "2026-11-18T18:29:00+00:00",
+  "data_license": "MovieLens 25M (GroupLens, arastirma/egitim; yeniden dagitim yok). Harper & Konstan 2015, ACM TiiS 5(4)."
+}

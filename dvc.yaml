@@ -135,3 +135,78 @@ stages:
     metrics:
       - reports/split/stats.json:
           cache: false
+
+  train:
+    cmd: python -m filmrec.train
+    deps:
+      - src/filmrec/train.py
+      - src/filmrec/models
+      - data/processed/ratings_fit.parquet
+      - data/processed/ratings_val.parquet
+      - data/processed/eval_users.parquet
+      - data/processed/genome.npz
+    params:
+      - seed
+      - model.similarity
+      - model.rel_threshold
+      - model.k_eval
+      - model.tune_users
+      - model.grid
+    outs:
+      - reports/train/grid.csv:
+          cache: false
+    metrics:
+      - reports/train/best_params.json:
+          cache: false
+    plots:
+      - reports/train/izgara.png:
+          cache: false
+
+  evaluate:
+    cmd: python -m filmrec.evaluate
+    deps:
+      - src/filmrec/evaluate.py
+      - src/filmrec/models
+      - reports/train/grid.csv
+      - reports/train/best_params.json
+      - data/processed/ratings_fit.parquet
+      - data/processed/ratings_val.parquet
+      - data/processed/ratings_test.parquet
+      - data/processed/eval_users.parquet
+      - data/processed/cold_items.parquet
+      - data/processed/genome.npz
+    params:
+      - seed
+      - model
+    outs:
+      - reports/evaluate/models.csv:
+          cache: false
+    metrics:
+      - reports/evaluate/metrics.json:
+          cache: false
+    plots:
+      - reports/evaluate/karsilastirma.png:
+          cache: false
+      - reports/evaluate/yeni_film_odunlesimi.png:
+          cache: false
+
+  export:
+    cmd: python -m filmrec.export
+    deps:
+      - src/filmrec/export.py
+      - src/filmrec/models
+      - reports/train/grid.csv
+      - reports/evaluate/metrics.json
+      - data/processed/ratings_fit.parquet
+      - data/processed/ratings_val.parquet
+      - data/processed/ratings_test.parquet
+      - data/processed/genome.npz
+      - data/processed/films.parquet
+    params:
+      - model.similarity
+      - model.export_neighbors
+    outs:
+      - models/neighbors.parquet
+      - models/items.parquet
+      - models/model_card.json:
+          cache: false
