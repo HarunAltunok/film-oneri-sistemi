@@ -1,3 +1,21 @@
 {
-  "status": "skipped_no_key"
+  "status": "ok",
+  "snapshot_date": "2026-11-18",
+  "query": {
+    "new_films_from": "2020-01-01",
+    "new_films_to": "2026-12-31",
+    "min_vote_count": 500
+  },
+  "discovered": 1357,
+  "already_in_movielens": 0,
+  "added": 1357,
+  "by_year": {
+    "2020": 238,
+    "2021": 251,
+    "2022": 232,
+    "2023": 207,
+    "2024": 182,
+    "2025": 149,
+    "2026": 98
+  }
 }

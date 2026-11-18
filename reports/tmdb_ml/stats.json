@@ -1,3 +1,15 @@
 {
-  "status": "skipped_no_key"
+  "status": "ok",
+  "requested": 13156,
+  "found": 13035,
+  "not_found": 121,
+  "coverage": {
+    "overview_en": 1.0,
+    "overview_tr": 0.7344073647871117,
+    "title_tr": 0.6500191791331031,
+    "poster": 0.9998465669351745,
+    "trailer": 0.9199079401611047,
+    "director": 0.9998465669351745,
+    "providers_tr": 0.19478327579593402
+  }
 }

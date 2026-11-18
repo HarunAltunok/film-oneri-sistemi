@@ -9,7 +9,7 @@ Bu belge, modelin hangi veriyle ve nasıl hazırlanmış veriyle eğitildiğini 
 |---|---|---|---|
 | **MovieLens 25M** (GroupLens) | Kullanıcı puanları, film adı/türü, TMDB/IMDb numaraları | Kasım 2019 (sabit referans veri seti) | Araştırma ve eğitim için serbest; **yeniden dağıtım ve ticari kullanım yasak**; atıf zorunlu |
 | **Tag Genome** (ML-25M içinde) | Her film için 1.128 etikette 0–1 arası uygunluk puanı | ML-25M ile aynı | Aynı |
-| **TMDB API** *(anahtar eklenince)* | Türkçe başlık/özet, ekip, oyuncu, afiş, fragman, Türkiye yaş sınırı, nerede izlenir; 2020–2026 yeni filmler | Çekildiği tarih raporlanır | TMDB kullanım koşulları; atıf zorunlu. "Nerede izlenir" verisi JustWatch kaynaklı |
+| **TMDB API** (18 Kasım 2026'da çekildi) | Türkçe başlık/özet, ekip, oyuncu, afiş, fragman, Türkiye yaş sınırı, nerede izlenir; 2020–2026 yeni filmler | Çekildiği tarih raporlanır | TMDB kullanım koşulları; atıf zorunlu. "Nerede izlenir" verisi JustWatch kaynaklı |
 
 Atıf: F. M. Harper ve J. A. Konstan. 2015. *The MovieLens Datasets: History and Context.* ACM TiiS 5(4).
 Tag Genome: J. Vig, S. Sen, J. Riedl. 2012. *The Tag Genome.* ACM TiiS 2(3).
@@ -66,12 +66,30 @@ Film ve kullanıcı eşikleri birbirini etkilediği için değişim kalmayana ka
 | Tür listeye çevrildi | "Action\|Sci-Fi" → ["Action", "Sci-Fi"]; "(no genres listed)" → [] | tümü |
 | IMDb numarası standartlaştı | 133093 → "tt0133093" | tümü |
 | Tag Genome'dan en güçlü 10 etiket | Toy Story → toys, computer animation, pixar animation… | 13.170 film |
-| TMDB ile eksik yıl/tür doldurma | TMDB çıkış tarihi ve türleri | anahtar eklenince |
+| TMDB ile eksik yıl/tür doldurma | TMDB çıkış tarihi ve türleri | 12 yıl, 30 tür |
 
 Kalan bilinen sorunlar: 12 filmin TMDB numarası yok, 8 film aynı TMDB numarasını paylaşıyor (MovieLens'te iki ayrı kayıt),
-17 filmin yılı ve 38 filmin türü yok; son ikisi TMDB eklenince doldurulacak.
+TMDB ile doldurulduktan sonra 5 filmin yılı ve 8 filmin türü hâlâ eksik.
 
-### 3.3 Bölme: zamana dayalı, sızıntısız
+### 3.3 TMDB zenginleştirmesi (`reports/tmdb_ml`, `reports/tmdb_new`)
+
+MovieLens filmlerinin 13.035'i TMDB'de bulundu (121'i bulunamadı). Kapsama:
+
+| Alan | Kapsama |
+|---|---|
+| İngilizce özet, afiş, yönetmen | ~%100 |
+| Fragman (YouTube) | %92 |
+| Türkçe özet | %73 |
+| Türkçe başlık | %65 (boş olanların çoğu özgün adıyla gösterilen filmler) |
+| Türkiye'de abonelikle izlenebildiği platform | %19 |
+
+**Yeni filmler:** TMDB'de 2020–2026 arasında çıkmış ve en az 500 oy almış **1.357 film** eklendi
+(2020: 238 · 2021: 251 · 2022: 232 · 2023: 207 · 2024: 182 · 2025: 149 · 2026: 98).
+Bu liste 18 Kasım 2026 tarihli anlık görüntüdür; TMDB oy sayıları zamanla değişir.
+
+**Toplam katalog:** 14.529 film (13.172 MovieLens + 1.357 yeni).
+
+### 3.4 Bölme: zamana dayalı, sızıntısız
 
 Her kullanıcının puanları zamana göre sıralanır; **en yeni %20 → test**, kalanın **en yeni %10'u → doğrulama**.
 Model geçmişten öğrenir, geleceği tahmin eder. Rastgele bölme, kullanıcının gelecekteki zevkini eğitimde gösterip sonuçları şişirirdi.
@@ -90,7 +108,7 @@ Model geçmişten öğrenir, geleceği tahmin eder. Rastgele bölme, kullanıcı
 ## 4. Sınırlılıklar
 
 - Kullanıcılar MovieLens sitesinin gönüllü kullanıcıları; genel izleyici kitlesini temsil etmez, demografik bilgi yok.
-- Puanlar 2019'da biter; 2020 sonrası zevk değişimleri veride yok. 2020–2026 filmleri yalnızca TMDB bilgisiyle eklenir (puansız).
+- Puanlar 2019'da biter; 2020 sonrası zevk değişimleri veride yok. 2020–2026 filmleri yalnızca TMDB bilgisiyle eklenir (puansız, Tag Genome'suz); henüz öneri modelinin benzerlik grafiğine bağlı değildir.
 - Eşiğin altında kalan 45.875 az puanlı film modelde yok.
 - Tag Genome etiketleri İngilizce ve topluluk etiketlerinden makine öğrenmesiyle türetilmiştir; hatalı ya da yanlı etiketler içerebilir.
 - MovieLens'in yeniden dağıtım yasağı nedeniyle ham ve işlenmiş veri git deposuna konmaz; herkes `dvc repro` ile kendi kopyasını üretir.

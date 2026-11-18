@@ -174,12 +174,12 @@ stages:
     outs:
     - path: data/interim/tmdb_ml.parquet
       hash: md5
-      md5: c35cfb2326265f52aef43a81b88806b2
-      size: 13401
+      md5: 2e79aab4f55bb296e464e1b613f85b08
+      size: 14224515
     - path: reports/tmdb_ml/stats.json
       hash: md5
-      md5: 191e38ee53680f37ff0ae125a7ea41b4
-      size: 32
+      md5: 88c5a5e63f7004a949759cac9ac3a6c5
+      size: 345
   tmdb_new:
     cmd: python -m filmrec.data.tmdb_new
     deps:
@@ -207,12 +207,12 @@ stages:
     outs:
     - path: data/interim/tmdb_new.parquet
       hash: md5
-      md5: c35cfb2326265f52aef43a81b88806b2
-      size: 13401
+      md5: 22083bee909a0a4ab6e2e36f901d8167
+      size: 1651890
     - path: reports/tmdb_new/stats.json
       hash: md5
-      md5: 191e38ee53680f37ff0ae125a7ea41b4
-      size: 32
+      md5: 8b15bb49d7f4a7b2446d52837f51783e
+      size: 372
   merge:
     cmd: python -m filmrec.data.merge
     deps:
@@ -226,12 +226,12 @@ stages:
       size: 270795
     - path: data/interim/tmdb_ml.parquet
       hash: md5
-      md5: c35cfb2326265f52aef43a81b88806b2
-      size: 13401
+      md5: 2e79aab4f55bb296e464e1b613f85b08
+      size: 14224515
     - path: data/interim/tmdb_new.parquet
       hash: md5
-      md5: c35cfb2326265f52aef43a81b88806b2
-      size: 13401
+      md5: 22083bee909a0a4ab6e2e36f901d8167
+      size: 1651890
     - path: src/filmrec/data/merge.py
       hash: md5
       md5: dbe8c6d42505f7261f680ee708d477fe
@@ -243,12 +243,12 @@ stages:
     outs:
     - path: data/processed/films.parquet
       hash: md5
-      md5: 1a83100da695c6ae38f565074c1df0fb
-      size: 919377
+      md5: 5e21a95ba72c5192613714d08f374e2d
+      size: 16455136
     - path: reports/merge/stats.json
       hash: md5
-      md5: 1a1b8ff8649d5a902e9eecb2490a0763
-      size: 1003
+      md5: a8537aed277561054d72874a034c6eb1
+      size: 1010
   split:
     cmd: python -m filmrec.data.split
     deps:
@@ -464,8 +464,8 @@ stages:
     deps:
     - path: data/processed/films.parquet
       hash: md5
-      md5: 1a83100da695c6ae38f565074c1df0fb
-      size: 919377
+      md5: 5e21a95ba72c5192613714d08f374e2d
+      size: 16455136
     - path: data/processed/genome.npz
       hash: md5
       md5: 8f1a74d1cdb4687f8ada2c1ea8685da4
@@ -506,11 +506,11 @@ stages:
     outs:
     - path: models/items.parquet
       hash: md5
-      md5: a1379aeecc877d03facfa38350f69995
-      size: 1014015
+      md5: b4da4319280148b5fa5304118164b02b
+      size: 9763169
     - path: models/model_card.json
       hash: md5
-      md5: 5766d1af8bdade288afe35f342ce36d5
+      md5: 66846b3e5dfe93f0da3687a8b9735ff6
       size: 1689
     - path: models/neighbors.parquet
       hash: md5

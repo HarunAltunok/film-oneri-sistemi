@@ -112,7 +112,8 @@ rec.similar(matrix)       # benzer filmler; her biri "davranis" ya da "icerik" e
 rec.popular(20)           # ilk açılışta gösterilecek popüler filmler
 ```
 
-- **Afiş:** `https://image.tmdb.org/t/p/w342{poster_path}` (TMDB eklendikten sonra dolar).
+- **Afiş:** `https://image.tmdb.org/t/p/w342{poster_path}` · **Fragman:** `https://www.youtube.com/watch?v={trailer_key}`
+- **Katalog:** 14.529 film (13.172 MovieLens + 1.357 yeni, 2020–2026). Yeni filmler katalogda ve `items.parquet`'te var ama henüz öneri modeline bağlı değil (puan ve Tag Genome yok; içerik benzerliği TMDB metninden üretilmeli).
 - **Atıf zorunlu:** "This product uses the TMDB API but is not endorsed or certified by TMDB." ve MovieLens / GroupLens.
 
 ## Klasör yapısı
