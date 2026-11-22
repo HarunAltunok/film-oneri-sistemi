@@ -1,0 +1,86 @@
+{
+  "method": "ensemble",
+  "train_films": 13037,
+  "predicted_films": 1359,
+  "holdout_films": 1263,
+  "validation": {
+    "ridge": {
+      "cosine": 0.632652759552002,
+      "neighbor_overlap@50": 0.35030878859857484
+    },
+    "knn": {
+      "cosine": 0.5973195433616638,
+      "neighbor_overlap@50": 0.30443388756927947
+    },
+    "ensemble": {
+      "cosine": 0.6477700471878052,
+      "neighbor_overlap@50": 0.3534600158353128
+    }
+  },
+  "validation_baseline_mean_genome": {
+    "cosine": 0.0,
+    "neighbor_overlap@50": 0.004465558194774347
+  },
+  "examples": [
+    {
+      "title": "The Batman",
+      "year": 2022,
+      "predicted_tags": [
+        "original",
+        "vengeance",
+        "vigilante",
+        "murder",
+        "violence",
+        "great ending"
+      ]
+    },
+    {
+      "title": "Oppenheimer",
+      "year": 2023,
+      "predicted_tags": [
+        "dramatic",
+        "original",
+        "history",
+        "wartime",
+        "historical",
+        "drama"
+      ]
+    },
+    {
+      "title": "Avatar: The Way of Water",
+      "year": 2022,
+      "predicted_tags": [
+        "original",
+        "action",
+        "special effects",
+        "sci fi",
+        "scifi",
+        "science fiction"
+      ]
+    },
+    {
+      "title": "Dune",
+      "year": 2021,
+      "predicted_tags": [
+        "original",
+        "sci fi",
+        "science fiction",
+        "scifi",
+        "sci-fi",
+        "futuristic"
+      ]
+    },
+    {
+      "title": "Spider-Man: No Way Home",
+      "year": 2021,
+      "predicted_tags": [
+        "superheroes",
+        "action",
+        "super hero",
+        "pg-13",
+        "superhero",
+        "original"
+      ]
+    }
+  ]
+}

@@ -36,12 +36,12 @@ def main() -> int:
     R, T = matrices(d.fit, d.n_users, d.n_items)
     rng = np.random.default_rng(seed)
     users = np.sort(rng.choice(d.eval_users, size=min(p["tune_users"], len(d.eval_users)), replace=False))
-    C = compute_components(R, d.genome, d.genome_items, p["similarity"])
+    C = compute_components(R, d.genome, d.genome_items)
 
     mlflow = setup_mlflow()
     rows = []
     with mlflow.start_run(run_name="tune") as parent:
-        mlflow.log_params({"similarity": p["similarity"], "tune_users": len(users), "split": "fit->val",
+        mlflow.log_params({"tune_users": len(users), "split": "fit->val",
                            "genome_scale": round(C.scale, 4)})
         pop = evaluate_ranking(Popularity().fit(R), R, d.val, users, k=p["k_eval"], rel_threshold=p["rel_threshold"])
         mlflow.log_metric("val_ndcg_popularity", pop[f"ndcg@{p['k_eval']}"])

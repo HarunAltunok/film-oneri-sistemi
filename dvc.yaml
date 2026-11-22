@@ -24,8 +24,6 @@ stages:
           cache: false
       - reports/explore/uzun_kuyruk.png:
           cache: false
-      - reports/explore/esik_egrisi.png:
-          cache: false
       - reports/explore/puan_dagilimi.png:
           cache: false
 
@@ -117,6 +115,24 @@ stages:
       - reports/merge/stats.json:
           cache: false
 
+  genome_predict:
+    cmd: python -m filmrec.data.genome_predict
+    deps:
+      - src/filmrec/data/genome_predict.py
+      - src/filmrec/models/genome_text.py
+      - data/processed/films.parquet
+      - data/processed/genome.npz
+      - data/processed/genome_tags.parquet
+    params:
+      - seed
+      - genome_predict
+    outs:
+      - data/processed/genome_pred.npz
+      - data/interim/genome_pred_top.parquet
+    metrics:
+      - reports/genome_predict/stats.json:
+          cache: false
+
   split:
     cmd: python -m filmrec.data.split
     deps:
@@ -147,7 +163,6 @@ stages:
       - data/processed/genome.npz
     params:
       - seed
-      - model.similarity
       - model.rel_threshold
       - model.k_eval
       - model.tune_users
@@ -175,9 +190,11 @@ stages:
       - data/processed/eval_users.parquet
       - data/processed/cold_items.parquet
       - data/processed/genome.npz
+      - data/processed/films.parquet
     params:
       - seed
       - model
+      - genome_predict
     outs:
       - reports/evaluate/models.csv:
           cache: false
@@ -202,8 +219,9 @@ stages:
       - data/processed/ratings_test.parquet
       - data/processed/genome.npz
       - data/processed/films.parquet
+      - data/processed/genome_pred.npz
+      - data/interim/genome_pred_top.parquet
     params:
-      - model.similarity
       - model.export_neighbors
     outs:
       - models/neighbors.parquet

@@ -1,4 +1,4 @@
-"""Degerlendirme metrikleri: ilk-K oneri kalitesi, kapsama/yenilik, RMSE ve eslesik bootstrap."""
+"""Degerlendirme metrikleri: ilk-K oneri kalitesi, kapsama/yenilik ve eslesik bootstrap."""
 from __future__ import annotations
 
 import numpy as np
@@ -66,20 +66,6 @@ def evaluate_ranking(model, R_train: sp.csr_matrix, test: pd.DataFrame, users: n
         "head_share": float(np.mean(HEAD)), "n_users": int(len(users)),
         "per_user": pd.Series(N, index=users, name="ndcg"),
     }
-
-
-def rmse(model, R_train: sp.csr_matrix, test: pd.DataFrame, users: np.ndarray, batch: int = 1000) -> dict:
-    t = test[test["user"].isin(users)]
-    ub_all = np.sort(t["user"].unique())
-    err = []
-    for s in range(0, len(ub_all), batch):
-        ub = ub_all[s:s + batch]
-        pred = model.predict(R_train[ub])
-        sub = t[t["user"].isin(ub)]
-        pos = np.searchsorted(ub, sub["user"].to_numpy())
-        err.append(pred[pos, sub["item"].to_numpy()] - sub["rating"].to_numpy())
-    e = np.concatenate(err)
-    return {"rmse": float(np.sqrt(np.mean(e ** 2))), "mae": float(np.mean(np.abs(e)))}
 
 
 def paired_bootstrap(a: pd.Series, b: pd.Series, n: int = 1000, seed: int = 0) -> dict:

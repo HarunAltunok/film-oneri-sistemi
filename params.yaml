@@ -7,8 +7,6 @@ data:
 filter:
   min_item_ratings: 50      # bir filmin KNN icin guvenilir olmasi icin gereken en az puan
   min_user_ratings: 20      # ML-25M zaten >=20 garanti eder; filtreden sonra tekrar uygulanir
-  min_rating_year: null     # puan zamani alt siniri (ornek 2010); null = tamami
-  max_users: null           # rastgele kullanici ornegi (hiz/bellek); null = tamami
 
 split:
   test_frac: 0.2            # her kullanicinin en yeni %20 puani -> test
@@ -17,7 +15,6 @@ split:
   eval_users: 10000         # degerlendirmede kullanilan rastgele test kullanicisi sayisi
 
 model:
-  similarity: adjusted      # davranis benzerligi: adjusted (kullanici ortalamasi cikarilmis) | cosine
   rel_threshold: 4.0        # testte >= bu puan "begendi" sayilir
   k_eval: 10                # ilk-10 oneri listesi
   tune_users: 5000          # izgara aramasinda kullanilan dogrulama kullanicisi
@@ -32,7 +29,17 @@ model:
     pool: 30000
   bootstrap: 1000
   gamma_cold_sweep: [null, 1.0, 2.0, 4.0]   # yeni film agirligi: yeni filmleri ana listeye sokma <-> genel kalite
+  new_shelf_pop_weight: 1.0                 # "yeni filmler" rafi: z(icerik skoru) + beta * z(log TMDB oy sayisi)
+  new_shelf_pop_sweep: [0.0, 0.5, 1.0, 2.0]
   export_neighbors: 50      # web sitesi icin film basina saklanan komsu
+
+genome_predict:             # Genome'u olmayan (2020-2026) filmler icin TMDB metninden Genome tahmini
+  method: ensemble          # ridge | knn | ensemble
+  ridge_alpha: 1.0
+  pca_components: 128
+  knn_k: 50
+  knn_power: 2.0
+  holdout_frac: 0.1         # dogrulama icin ayrilan Genome'lu film orani
 
 tmdb:
   language: tr-TR

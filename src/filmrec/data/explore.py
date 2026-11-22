@@ -7,20 +7,19 @@ from __future__ import annotations
 import sys
 
 import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from filmrec.config import RAW_DIR, REPORTS, get_logger, write_json
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import pandas as pd  # noqa: E402
-
-from filmrec.config import RAW_DIR, REPORTS, get_logger, write_json  # noqa: E402
 
 OUT = REPORTS / "explore"
 ITEM_THRESHOLDS = [1, 10, 20, 50, 100, 200, 500]
 log = get_logger("explore")
 
 
-def load_ratings() -> pd.DataFrame:
+def load_ratings():
     return pd.read_csv(
         RAW_DIR / "ratings.csv",
         dtype={"userId": "int32", "movieId": "int32", "rating": "float32", "timestamp": "int64"},
@@ -40,10 +39,8 @@ def main() -> int:
 
     r = load_ratings()
     movies = pd.read_csv(RAW_DIR / "movies.csv")
-    links = pd.read_csv(RAW_DIR / "links.csv")
     gtags = pd.read_csv(RAW_DIR / "genome-tags.csv")
     gmovies = pd.read_csv(RAW_DIR / "genome-scores.csv", usecols=["movieId"], engine="pyarrow")["movieId"].unique()
-    log.info("ratings: %s satir, bellek %.0f MB", f"{len(r):,}", r.memory_usage(deep=True).sum() / 1e6)
 
     years = pd.to_datetime(r["timestamp"], unit="s").dt.year
     per_item = r.groupby("movieId").size()
@@ -60,7 +57,6 @@ def main() -> int:
             "genome_share_of_kept": float(has_genome[keep.to_numpy()].mean()) if keep.any() else 0.0,
         })
 
-    release_year = pd.to_numeric(movies["title"].str.extract(r"\((\d{4})\)\s*$")[0], errors="coerce")
     stats = {
         "ratings": int(len(r)),
         "users": int(r["userId"].nunique()),
@@ -78,9 +74,6 @@ def main() -> int:
         "item_thresholds": thresholds,
         "genome_films": int(len(gmovies)),
         "genome_tags": int(len(gtags)),
-        "links_missing_tmdb": int(links["tmdbId"].isna().sum()),
-        "movies_no_genre": int((movies["genres"] == "(no genres listed)").sum()),
-        "movies_no_year": int(release_year.isna().sum()),
         "duplicate_ratings": int(r.duplicated(["userId", "movieId"]).sum()),
         "ratings_out_of_range": int((~r["rating"].between(0.5, 5.0)).sum()),
     }
@@ -93,22 +86,14 @@ def main() -> int:
     ax.set(title="Yillara gore puan sayisi", xlabel="yil", ylabel="milyon puan")
     _save(fig, "puan_yillara_gore.png")
 
+    # Uzun kuyruk: filmleri aldiklari puan sayisina gore gruplara ayirip her grupta kac film var sayar.
     fig, ax = plt.subplots(figsize=(6, 3.6))
-    cnt = np.sort(per_item.to_numpy())[::-1]
-    ax.plot(np.arange(1, len(cnt) + 1) / len(cnt) * 100, np.cumsum(cnt) / cnt.sum() * 100, color="#dd8452")
-    ax.set(title="Uzun kuyruk", xlabel="filmlerin %'si (populerden nadire)", ylabel="kumulatif puan %")
+    gruplar = pd.cut(per_item, bins=[0, 9, 49, 99, 999, per_item.max()],
+                     labels=["1-9", "10-49", "50-99", "100-999", "1000+"])
+    sayim = gruplar.value_counts().sort_index()
+    ax.bar(sayim.index.astype(str), sayim.values / 1000, color="#dd8452")
+    ax.set(title="Filmler kac puan almis?", xlabel="filmin aldigi puan sayisi", ylabel="film sayisi (bin)")
     _save(fig, "uzun_kuyruk.png")
-
-    fig, ax1 = plt.subplots(figsize=(6.5, 3.6))
-    th = pd.DataFrame(thresholds)
-    ax1.plot(th.min_item_ratings, th.films / 1000, "o-", color="#4c72b0", label="kalan film (bin)")
-    ax1.set_xscale("log")
-    ax1.set(xlabel="film basina en az puan esigi", ylabel="kalan film (bin)")
-    ax2 = ax1.twinx()
-    ax2.plot(th.min_item_ratings, th.ratings_share * 100, "s--", color="#c44e52", label="kalan puan %")
-    ax2.set_ylabel("kalan puan %")
-    ax1.set_title("Film esigi secimi: ne kaybediyoruz?")
-    _save(fig, "esik_egrisi.png")
 
     fig, ax = plt.subplots(figsize=(5, 3.4))
     r["rating"].value_counts().sort_index().plot.bar(ax=ax, color="#55a868")

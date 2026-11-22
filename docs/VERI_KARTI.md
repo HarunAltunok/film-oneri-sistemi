@@ -108,7 +108,7 @@ Model geçmişten öğrenir, geleceği tahmin eder. Rastgele bölme, kullanıcı
 ## 4. Sınırlılıklar
 
 - Kullanıcılar MovieLens sitesinin gönüllü kullanıcıları; genel izleyici kitlesini temsil etmez, demografik bilgi yok.
-- Puanlar 2019'da biter; 2020 sonrası zevk değişimleri veride yok. 2020–2026 filmleri yalnızca TMDB bilgisiyle eklenir (puansız, Tag Genome'suz); henüz öneri modelinin benzerlik grafiğine bağlı değildir.
+- Puanlar 2019'da biter; 2020 sonrası zevk değişimleri veride yok. 2020–2026 filmleri yalnızca TMDB bilgisiyle eklenir (puansız, Tag Genome'suz); Genome'ları TMDB metninden tahmin edilir (bkz. model kartı).
 - Eşiğin altında kalan 45.875 az puanlı film modelde yok.
 - Tag Genome etiketleri İngilizce ve topluluk etiketlerinden makine öğrenmesiyle türetilmiştir; hatalı ya da yanlı etiketler içerebilir.
 - MovieLens'in yeniden dağıtım yasağı nedeniyle ham ve işlenmiş veri git deposuna konmaz; herkes `dvc repro` ile kendi kopyasını üretir.

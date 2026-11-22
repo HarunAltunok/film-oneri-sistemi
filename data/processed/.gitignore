@@ -6,3 +6,4 @@
 /cold_items.parquet
 /genome.npz
 /genome_tags.parquet
+/genome_pred.npz

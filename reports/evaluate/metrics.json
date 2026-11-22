@@ -138,6 +138,14 @@
       "yeni_raf_ndcg@10": 0.11229907269386549,
       "yeni_raf_recall@10": 0.1961185485124588,
       "n_users": 3948
+    },
+    "Hibrit-KNN (tahmini Genome)": {
+      "tum_katalog_recall@10": 0.0,
+      "tum_katalog_hit@10": 0.0,
+      "yeni_raf_ndcg@10": 0.07027297041603153,
+      "yeni_raf_recall@10": 0.12057457864284515,
+      "n_users": 3948,
+      "predicted_films": 652
     }
   },
   "gamma_cold_tradeoff": [
@@ -169,5 +177,34 @@
       "genel_ndcg@10": 0.04163105357431394,
       "coverage": 0.089356210142727
     }
-  ]
+  ],
+  "new_shelf_popularity": {
+    "note": "TMDB oy sayilari bugune ait; offline testte iyimser (gelecek bilgisi)",
+    "sweep": [
+      {
+        "beta": 0.0,
+        "yeni_raf_ndcg@10": 0.07027297041603153,
+        "yeni_raf_recall@10": 0.12057457864284515,
+        "coverage": 0.04653811114485272
+      },
+      {
+        "beta": 0.5,
+        "yeni_raf_ndcg@10": 0.07888414946254381,
+        "yeni_raf_recall@10": 0.13780903816223145,
+        "coverage": 0.044108715457030066
+      },
+      {
+        "beta": 1.0,
+        "yeni_raf_ndcg@10": 0.08687816626572169,
+        "yeni_raf_recall@10": 0.1524110734462738,
+        "coverage": 0.04183115699969633
+      },
+      {
+        "beta": 2.0,
+        "yeni_raf_ndcg@10": 0.10182924932193968,
+        "yeni_raf_recall@10": 0.18721580505371094,
+        "coverage": 0.03203765563316125
+      }
+    ]
+  }
 }

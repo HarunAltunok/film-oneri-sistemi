@@ -5,3 +5,4 @@
 /genome_top.parquet
 /tmdb_ml.parquet
 /tmdb_new.parquet
+/genome_pred_top.parquet

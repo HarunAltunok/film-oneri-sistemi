@@ -16,5 +16,5 @@
   "val_ndcg_popularity": 0.05017748789719321,
   "genome_scale": 0.14107929107889572,
   "tune_users": 5000,
-  "mlflow_run_id": "efef865de72040e2acbd959541d68eba"
+  "mlflow_run_id": "3bc1fd45fd46471f9782b92361af72f0"
 }

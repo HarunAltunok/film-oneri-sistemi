@@ -25,3 +25,16 @@ __pycache__/
 # ders belgeleri (proje ciktisi degil)
 /*.pdf
 *.egg-info/
+
+# sinir agi denemesi: model agirliklari ve kisa deneme ciktilari git disi (metrics.json ve gecmis.csv girer)
+/deneyler/sinir_agi/sonuclar/*/model.pt
+/deneyler/sinir_agi/sonuclar/*_deneme/
+
+# web sitesi icin JSON ciktilari (ekip/json_aktar.py yeniden uretir; ~32 MB)
+/ekip/web_veri/
+/data/*.duckdb
+/data/*.duckdb.wal
+/data/ornek/
+
+# Claude Code proje notlari: yalnizca yerelde
+CLAUDE.md

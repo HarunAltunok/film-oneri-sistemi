@@ -5,8 +5,8 @@ stages:
     deps:
     - path: src/filmrec/data/download.py
       hash: md5
-      md5: eb9e4d09355a6d383c9529adfa03beea
-      size: 2083
+      md5: effd6e0bfafae30f05bbc803b26c758e
+      size: 2220
     params:
       params.yaml:
         data.url: https://files.grouplens.org/datasets/movielens/ml-25m.zip
@@ -26,13 +26,9 @@ stages:
       nfiles: 6
     - path: src/filmrec/data/explore.py
       hash: md5
-      md5: f93e67a1e42e22a2bf149b8c9e74f859
-      size: 5078
+      md5: 5335938dc6c4b16dbca301749391efd7
+      size: 4215
     outs:
-    - path: reports/explore/esik_egrisi.png
-      hash: md5
-      md5: bfa91e08d09e7640f9d06f71cccde5e3
-      size: 34736
     - path: reports/explore/puan_dagilimi.png
       hash: md5
       md5: 4915a58d17ea6f9f135972926e1404c6
@@ -43,12 +39,12 @@ stages:
       size: 17119
     - path: reports/explore/stats.json
       hash: md5
-      md5: adf53eef27f219174580e453963da129
-      size: 2519
+      md5: a09081454be62dc29e25d29706c06724
+      size: 2438
     - path: reports/explore/uzun_kuyruk.png
       hash: md5
-      md5: d21408fd45f850fb10de1b3980a4bd29
-      size: 19392
+      md5: 346ebe355acbb35d86c3fdc20bc181ac
+      size: 16256
   filter:
     cmd: python -m filmrec.data.filter
     deps:
@@ -58,8 +54,8 @@ stages:
       size: 678260987
     - path: src/filmrec/data/filter.py
       hash: md5
-      md5: 4691b46009f2c04431ea0126a7908bba
-      size: 4292
+      md5: 20723158d1f8501abb9e4f153ba9c750
+      size: 8160
     - path: src/filmrec/data/schemas.py
       hash: md5
       md5: c30ceb8bcd5c42b800307bf1c259006e
@@ -69,8 +65,6 @@ stages:
         filter:
           min_item_ratings: 50
           min_user_ratings: 20
-          min_rating_year:
-          max_users:
         seed: 42
     outs:
     - path: data/interim/items_ml.parquet
@@ -87,8 +81,8 @@ stages:
       size: 1981548
     - path: reports/filter/stats.json
       hash: md5
-      md5: 61aab59fa6344104584744ce2845040f
-      size: 783
+      md5: d5807483aa9031d42af8e08381e437a3
+      size: 677
   catalog_ml:
     cmd: python -m filmrec.data.catalog_ml
     deps:
@@ -262,8 +256,8 @@ stages:
       size: 2386
     - path: src/filmrec/data/split.py
       hash: md5
-      md5: 6d1fb02b05c2e6ca51a7757f06a4c130
-      size: 3947
+      md5: e628862749173b4d903e452126c05a99
+      size: 7442
     params:
       params.yaml:
         seed: 42
@@ -295,8 +289,8 @@ stages:
       size: 14428314
     - path: reports/split/stats.json
       hash: md5
-      md5: 4a734389033db67d6ce3a22e0859e4a6
-      size: 506
+      md5: 4e9a7e7564dc0d3e0720b6bd602c93db
+      size: 456
   train:
     cmd: python -m filmrec.train
     deps:
@@ -318,9 +312,9 @@ stages:
       size: 14428314
     - path: src/filmrec/models
       hash: md5
-      md5: d9284dc7fba16a545c773edc2fd316a9.dir
-      size: 21062
-      nfiles: 5
+      md5: 55669f380303ea803528f9f4f8c97b7b.dir
+      size: 26357
+      nfiles: 6
     - path: src/filmrec/train.py
       hash: md5
       md5: 5c17ec4d7a7731e6ef23406244eb32ec
@@ -352,7 +346,7 @@ stages:
     outs:
     - path: reports/train/best_params.json
       hash: md5
-      md5: 368c56d507c0a8f2acfa67fce00337fb
+      md5: d56004cbe22b119dc45a9b22b594b0fd
       size: 421
     - path: reports/train/grid.csv
       hash: md5
@@ -373,6 +367,10 @@ stages:
       hash: md5
       md5: 0a6e467ec01189b475a2130d1a6a3db6
       size: 58706
+    - path: data/processed/films.parquet
+      hash: md5
+      md5: 5e21a95ba72c5192613714d08f374e2d
+      size: 16455136
     - path: data/processed/genome.npz
       hash: md5
       md5: 8f1a74d1cdb4687f8ada2c1ea8685da4
@@ -391,7 +389,7 @@ stages:
       size: 14428314
     - path: reports/train/best_params.json
       hash: md5
-      md5: 368c56d507c0a8f2acfa67fce00337fb
+      md5: d56004cbe22b119dc45a9b22b594b0fd
       size: 421
     - path: reports/train/grid.csv
       hash: md5
@@ -399,15 +397,22 @@ stages:
       size: 11313
     - path: src/filmrec/evaluate.py
       hash: md5
-      md5: fac63c1c0e1ba6a552b191a41aa72e70
-      size: 8232
+      md5: f9d3c68623b43bd57542be8b51525ad0
+      size: 11892
     - path: src/filmrec/models
       hash: md5
-      md5: d9284dc7fba16a545c773edc2fd316a9.dir
-      size: 21062
-      nfiles: 5
+      md5: 55669f380303ea803528f9f4f8c97b7b.dir
+      size: 26357
+      nfiles: 6
     params:
       params.yaml:
+        genome_predict:
+          method: ensemble
+          ridge_alpha: 1.0
+          pca_components: 128
+          knn_k: 50
+          knn_power: 2.0
+          holdout_frac: 0.1
         model:
           similarity: adjusted
           rel_threshold: 4.0
@@ -440,17 +445,23 @@ stages:
           - 1.0
           - 2.0
           - 4.0
+          new_shelf_pop_weight: 1.0
+          new_shelf_pop_sweep:
+          - 0.0
+          - 0.5
+          - 1.0
+          - 2.0
           export_neighbors: 50
         seed: 42
     outs:
     - path: reports/evaluate/karsilastirma.png
       hash: md5
-      md5: b67a92068367248d1bbe38f45783ab0a
-      size: 29899
+      md5: b87d964e258c6deb6bfe42e9da427ebd
+      size: 30790
     - path: reports/evaluate/metrics.json
       hash: md5
-      md5: 511e979b171da09aea6991df0f7144f5
-      size: 4917
+      md5: e23daa73af71ecda7e9ab3dda6e66317
+      size: 6028
     - path: reports/evaluate/models.csv
       hash: md5
       md5: 5da4ff7e14364559cd305fc6c5f4111f
@@ -462,6 +473,10 @@ stages:
   export:
     cmd: python -m filmrec.export
     deps:
+    - path: data/interim/genome_pred_top.parquet
+      hash: md5
+      md5: 111249936a9a902d39922fbf721a2e23
+      size: 28096
     - path: data/processed/films.parquet
       hash: md5
       md5: 5e21a95ba72c5192613714d08f374e2d
@@ -470,6 +485,10 @@ stages:
       hash: md5
       md5: 8f1a74d1cdb4687f8ada2c1ea8685da4
       size: 29987652
+    - path: data/processed/genome_pred.npz
+      hash: md5
+      md5: fdf804e52607c85cf0a8bd5c93a4c883
+      size: 5526908
     - path: data/processed/ratings_fit.parquet
       hash: md5
       md5: f1dc4f282468de59f4dddd49b2eb9c3e
@@ -484,21 +503,21 @@ stages:
       size: 14428314
     - path: reports/evaluate/metrics.json
       hash: md5
-      md5: 511e979b171da09aea6991df0f7144f5
-      size: 4917
+      md5: e23daa73af71ecda7e9ab3dda6e66317
+      size: 6028
     - path: reports/train/grid.csv
       hash: md5
       md5: ea285a81606a01abd1d87177a8393a0c
       size: 11313
     - path: src/filmrec/export.py
       hash: md5
-      md5: 5ca99f1c9653c26a20f40d264a793b8b
-      size: 4664
+      md5: 9936af06ff2edf8e7fa08d50b6578014
+      size: 5852
     - path: src/filmrec/models
       hash: md5
-      md5: d9284dc7fba16a545c773edc2fd316a9.dir
-      size: 21062
-      nfiles: 5
+      md5: 55669f380303ea803528f9f4f8c97b7b.dir
+      size: 26357
+      nfiles: 6
     params:
       params.yaml:
         model.export_neighbors: 50
@@ -506,13 +525,59 @@ stages:
     outs:
     - path: models/items.parquet
       hash: md5
-      md5: b4da4319280148b5fa5304118164b02b
-      size: 9763169
+      md5: 74e283cc8188e545e65f4484ea9b2bfd
+      size: 9837977
     - path: models/model_card.json
       hash: md5
-      md5: 66846b3e5dfe93f0da3687a8b9735ff6
-      size: 1689
+      md5: 8fd0b1ba7f04f10fd762b4f9704c065c
+      size: 2032
     - path: models/neighbors.parquet
       hash: md5
-      md5: fcaa733b98e67fd3c6b3024451f65423
-      size: 13087187
+      md5: 75162f8ac6ae99574f9e2232ac1fca1b
+      size: 13758509
+  genome_predict:
+    cmd: python -m filmrec.data.genome_predict
+    deps:
+    - path: data/processed/films.parquet
+      hash: md5
+      md5: 5e21a95ba72c5192613714d08f374e2d
+      size: 16455136
+    - path: data/processed/genome.npz
+      hash: md5
+      md5: 8f1a74d1cdb4687f8ada2c1ea8685da4
+      size: 29987652
+    - path: data/processed/genome_tags.parquet
+      hash: md5
+      md5: c9aa6d6efd1ae5d8d48627a891ec9a8c
+      size: 26357
+    - path: src/filmrec/data/genome_predict.py
+      hash: md5
+      md5: 33698a9c6b7099bb1f4396cf374b670a
+      size: 3796
+    - path: src/filmrec/models/genome_text.py
+      hash: md5
+      md5: 2c2da792f5d0c67752ed7fd5e673f816
+      size: 5295
+    params:
+      params.yaml:
+        genome_predict:
+          method: ensemble
+          ridge_alpha: 1.0
+          pca_components: 128
+          knn_k: 50
+          knn_power: 2.0
+          holdout_frac: 0.1
+        seed: 42
+    outs:
+    - path: data/interim/genome_pred_top.parquet
+      hash: md5
+      md5: 111249936a9a902d39922fbf721a2e23
+      size: 28096
+    - path: data/processed/genome_pred.npz
+      hash: md5
+      md5: fdf804e52607c85cf0a8bd5c93a4c883
+      size: 5526908
+    - path: reports/genome_predict/stats.json
+      hash: md5
+      md5: 253c539171ad26e20db2314572a0847e
+      size: 1683

@@ -1,7 +1,7 @@
 """M2 - Nihai degerlendirme: train (= fit + val) uzerinde ogren, test uzerinde BIR KEZ olc.
 
 1. Model karsilastirmasi (10.000 test kullanicisi): Populerlik, User-KNN, klasik Item-KNN,
-   Icerik-KNN (yalniz Genome), Hibrit-KNN (icerige buzulen). Ilk-10 metrikleri + RMSE.
+   Icerik-KNN (yalniz Genome), Hibrit-KNN (icerige buzulen). Ilk-10 metrikleri.
 2. Eslesik bootstrap: farklar anlamli mi?
 3. Yeni film deneyi: filmlerin %5'i egitimden tamamen saklanir; modeller bu filmleri bulabiliyor mu?
    (a) tum katalog icinde, (b) yalnizca yeni filmler rafinda siralama.
@@ -11,6 +11,7 @@ Cikti: reports/evaluate/{metrics.json, models.csv, *.png}
 from __future__ import annotations
 
 import gc
+import re
 import sys
 
 import matplotlib
@@ -20,10 +21,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from filmrec.config import REPORTS, get_logger, params, read_json, write_json  # noqa: E402
+from filmrec.config import PROCESSED, REPORTS, get_logger, params, read_json, write_json  # noqa: E402
 from filmrec.models.data_io import load_splits, matrices, setup_mlflow  # noqa: E402
+from filmrec.models.genome_text import GenomePredictor, text_features  # noqa: E402
 from filmrec.models.knn import ItemKNN, Popularity, UserKNN  # noqa: E402
-from filmrec.models.metrics import evaluate_ranking, paired_bootstrap, rmse  # noqa: E402
+from filmrec.models.metrics import evaluate_ranking, paired_bootstrap  # noqa: E402
 from filmrec.models.similarity import compute_components  # noqa: E402
 
 OUT = REPORTS / "evaluate"
@@ -39,6 +41,22 @@ def hybrid_params() -> tuple[dict, dict, dict]:
     hyb = {"k": int(h["k"]), "shrink": float(h["shrink"]), "gamma": float(h["gamma"]),
            "tau": None if pd.isna(h["tau"]) else float(h["tau"]), "val_ndcg": float(h[metric])}
     return best["best_hybrid"], best["best_cf"], hyb
+
+
+class ShelfScorer:
+    """Yeni filmler rafi skoru: raf icinde z(model skoru) + beta * z(log TMDB oy sayisi)."""
+
+    def __init__(self, model, shelf_mask: np.ndarray, log_votes: np.ndarray, beta: float):
+        self.model, self.mask, self.beta = model, shelf_mask, beta
+        lv = log_votes[shelf_mask]
+        self.zpop = (log_votes - lv.mean()) / (lv.std() + 1e-9)
+
+    def score(self, R, self_idx=None) -> np.ndarray:
+        s = self.model.score(R, self_idx)
+        if not self.beta:
+            return s
+        sm = s[:, self.mask]
+        return (s - sm.mean(1, keepdims=True)) / (sm.std(1, keepdims=True) + 1e-9) + self.beta * self.zpop[None, :]
 
 
 def build(C, R, T, cf: dict, hyb: dict, p: dict, seed: int, with_user_knn: bool = True) -> dict:
@@ -63,14 +81,12 @@ def main() -> int:
 
     # ---------------------------------------------------------------- 1) model karsilastirmasi
     R, T = matrices(train, d.n_users, d.n_items)
-    C = compute_components(R, d.genome, d.genome_items, p["similarity"])
+    C = compute_components(R, d.genome, d.genome_items)
     models = build(C, R, T, cf, hyb, p, seed)
     res, per_user = {}, {}
     for name, m in models.items():
         e = evaluate_ranking(m, R, d.test, users, k=K, rel_threshold=p["rel_threshold"])
         per_user[name] = e.pop("per_user")
-        if isinstance(m, ItemKNN) and not m.content_only:
-            e.update(rmse(m, R, d.test, users))
         res[name] = e
         log.info("%-22s NDCG@%d=%.4f  kapsama=%.3f", name, K, e[metric], e["coverage"])
 
@@ -86,7 +102,7 @@ def main() -> int:
     cold_mask[cold] = True
     tr_c = train[~cold_mask[train["item"].to_numpy()]]
     Rc, Tc = matrices(tr_c, d.n_users, d.n_items)
-    Cc = compute_components(Rc, d.genome, d.genome_items, p["similarity"])
+    Cc = compute_components(Rc, d.genome, d.genome_items)
     cold_models = build(Cc, Rc, Tc, cf, hyb, p, seed, with_user_knn=False)
     cold_res = {}
     for name, m in cold_models.items():
@@ -112,12 +128,52 @@ def main() -> int:
     del Cc
     gc.collect()
 
+    # yeni filmlerin gercek durumu: Genome YOK, yalnizca TMDB metni var -> Genome metinden tahmin edilir
+    films = pd.read_parquet(PROCESSED / "films.parquet").sort_values("item").reset_index(drop=True)
+    has_text = films["has_tmdb"].to_numpy()
+    X = text_features(films)
+    gpp = params()["genome_predict"]
+    tr = d.genome_items[~cold_mask[d.genome_items] & has_text[d.genome_items]]
+    pred_items = cold[np.isin(cold, d.genome_items) & has_text[cold]]
+    predictor = GenomePredictor(method=gpp["method"], ridge_alpha=gpp["ridge_alpha"],
+                                pca_components=gpp["pca_components"], knn_k=gpp["knn_k"],
+                                knn_power=gpp["knn_power"], seed=seed)
+    predictor.fit(X[tr], d.genome[np.searchsorted(d.genome_items, tr)])
+    Gp = d.genome.copy()
+    Gp[np.searchsorted(d.genome_items, pred_items)] = predictor.predict(X[pred_items])
+    keep = ~cold_mask[d.genome_items] | np.isin(d.genome_items, pred_items)   # metni olmayan soguk film: icerik yok
+    Cp = compute_components(Rc, Gp[keep], d.genome_items[keep])
+    m = ItemKNN(Cp, k=hyb["k"], shrink=hyb["shrink"], gamma=hyb["gamma"], tau=hyb["tau"]).fit(Rc, ts=Tc)
+    a = evaluate_ranking(m, Rc, d.test, users, k=K, rel_threshold=p["rel_threshold"], relevant_items=cold)
+    b = evaluate_ranking(m, Rc, d.test, users, k=K, rel_threshold=p["rel_threshold"], relevant_items=cold,
+                         allowed=cold_mask)
+    cold_res["Hibrit-KNN (tahmini Genome)"] = {
+        f"tum_katalog_recall@{K}": a[f"recall@{K}"], f"tum_katalog_hit@{K}": a[f"hit@{K}"],
+        f"yeni_raf_ndcg@{K}": b[metric], f"yeni_raf_recall@{K}": b[f"recall@{K}"], "n_users": a["n_users"],
+        "predicted_films": int(len(pred_items))}
+    log.info("[yeni film] Hibrit-KNN (tahmini Genome) raf NDCG=%.4f", b[metric])
+
+    # yeni filmler rafinda TMDB populerligi: z(icerik) + beta * z(log oy). UYARI: TMDB oy sayilari bugune ait;
+    # 2019 oncesi test icin "gelecekten bilgi" tasir, bu yuzden bu tarama iyimserdir (uretimde mesrudur).
+    log_votes = np.log1p(films["vote_count"].fillna(0).to_numpy()[: d.n_items]).astype(np.float32)
+    shelf = []
+    for beta in p["new_shelf_pop_sweep"]:
+        e = evaluate_ranking(ShelfScorer(m, cold_mask, log_votes, beta), Rc, d.test, users, k=K,
+                             rel_threshold=p["rel_threshold"], relevant_items=cold, allowed=cold_mask)
+        shelf.append({"beta": beta, f"yeni_raf_ndcg@{K}": e[metric], f"yeni_raf_recall@{K}": e[f"recall@{K}"],
+                      "coverage": e["coverage"]})
+        log.info("[raf populerlik] beta=%s raf NDCG=%.4f kapsama=%.4f", beta, e[metric], e["coverage"])
+    del Cp, m
+    gc.collect()
+
     # ---------------------------------------------------------------- 3) kayit
     table = pd.DataFrame(res).T
     table.to_csv(OUT / "models.csv")
     out = {"settings": {"best_overall": best, "classic": cf, "hybrid": hyb, "eval_users": int(len(users)),
                         "cold_items": int(len(cold))},
-           "test": res, "bootstrap": boot, "cold_start": cold_res, "gamma_cold_tradeoff": sweep}
+           "test": res, "bootstrap": boot, "cold_start": cold_res, "gamma_cold_tradeoff": sweep,
+           "new_shelf_popularity": {"note": "TMDB oy sayilari bugune ait; offline testte iyimser (gelecek bilgisi)",
+                                    "sweep": shelf}}
     write_json(OUT / "metrics.json", out)
 
     sw = pd.DataFrame(sweep)
@@ -146,12 +202,13 @@ def main() -> int:
     mlflow = setup_mlflow()
     with mlflow.start_run(run_name="evaluate"):
         mlflow.log_params({"classic": str(cf), "hybrid": str(hyb), "eval_users": len(users)})
+        slug = lambda s: re.sub(r"[^0-9a-z]+", "_", s.lower()).strip("_")  # noqa: E731
         for name, e in res.items():
-            tag = name.split(" ")[0].lower().replace("-", "_")
+            tag = slug(name)
             mlflow.log_metrics({f"test_{tag}_{kk.replace('@', '_at_')}": v for kk, v in e.items()
                                 if isinstance(v, float)})
         for name, e in cold_res.items():
-            tag = name.split(" ")[0].lower().replace("-", "_")
+            tag = slug(name)
             mlflow.log_metrics({f"cold_{tag}_{kk.replace('@', '_at_')}": v for kk, v in e.items()
                                 if isinstance(v, float)})
         mlflow.log_artifact(str(OUT / "metrics.json"))

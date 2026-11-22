@@ -9,15 +9,26 @@
     "val_ndcg": 0.0865010377112865,
     "similarity": "adjusted",
     "neighbors_kept": 50,
-    "genome_scale": 0.14116645794698107
+    "genome_scale": 0.1353291401761985
   },
   "global_mean": 3.540292501449585,
+  "new_shelf_pop_weight": 1.0,
   "user_mean_shrink": 5.0,
   "trained_on": {
     "ratings": 24639412,
     "users": 162242,
-    "films": 13172,
+    "films_rated": 13172,
+    "films_total": 14529,
+    "films_predicted_genome": 1359,
     "ratings_until": "2019-11-21"
+  },
+  "cold_start_predicted_genome": {
+    "tum_katalog_recall@10": 0.0,
+    "tum_katalog_hit@10": 0.0,
+    "yeni_raf_ndcg@10": 0.07027297041603153,
+    "yeni_raf_recall@10": 0.12057457864284515,
+    "n_users": 3948,
+    "predicted_films": 652
   },
   "test_metrics": {
     "ndcg@10": 0.12390537256335131,
@@ -50,6 +61,6 @@
     "yeni_raf_recall@10": 0.1961185485124588,
     "n_users": 3948
   },
-  "created_at": "2026-11-18T18:51:23+00:00",
+  "created_at": "2026-11-18T19:58:27+00:00",
   "data_license": "MovieLens 25M (GroupLens, arastirma/egitim; yeniden dagitim yok). Harper & Konstan 2015, ACM TiiS 5(4)."
 }

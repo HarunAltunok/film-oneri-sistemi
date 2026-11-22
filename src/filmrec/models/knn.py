@@ -1,97 +1,119 @@
-"""KNN modelleri. Ortak arayuz:
-    model.fit(R)                     R: (kullanici x film) csr puan matrisi
-    model.score(R_rows, self_idx)    -> (b x n_film) siralama skoru (yuksek = once)
+"""KNN modelleri: benzerlik tablosundan bir kullaniciya oneri listesi cikarmak.
 
-Item-KNN skoru (siralama icin):  skor(u,i) = sum_j s_ij (r_uj - mu_u) * exp(-yas_uj / tau)
-  j: i'nin komsulari arasindan u'nun puanladiklari. Paydada normalizasyon yoktur; normalizasyon
-  az komsulu nadir filmleri yukari tasir ve ilk-N listesini bozar (ilk prototipte olculdu).
-  yas_uj: puanin, kullanicinin son puanindan kac gun once verildigi. tau=None ise agirlik yok.
-  (ML-25M dogrulama: tau=365 gun NDCG@10'u %2,8 artirdi; satir normalizasyonu ise %27 dusurdu.)
-Item-KNN puan tahmini (RMSE icin):  r(u,i) = mu_i + sum_j s_ij (r_uj - mu_j) / (sum_j |s_ij| + delta)
+KNN = K-Nearest Neighbors (K en yakin komsu): bir karar verirken ona en cok benzeyen K ornege bak.
+Bu dosyada uc model var; hepsinin ortak arayuzu:
+    model.fit(R)                    R: (kullanici x film) puan matrisi -> modeli hazirla
+    model.score(R_rows, self_idx)   -> (kullanici x film) skor tablosu; skoru yuksek film listede ustte
+
+  Popularity : herkese en cok puanlanan filmleri onerir (taban cizgisi: "KNN bundan iyi mi?")
+  ItemKNN    : ANA MODEL. "Sevdigin filmlere benzeyen filmler." Komsular = filmler.
+  UserKNN    : karsilastirma icin. "Sana benzeyen kisilerin sevdigi filmler." Komsular = kullanicilar.
+
+Item-KNN skoru:
+    skor(u, i) = SUM_j  s_ij * (r_uj - mu_u) * exp(-yas_uj / tau)
+      j        : i'nin en yakin k komsusu arasindan u'nun puanladiklari
+      s_ij     : i ile j'nin benzerligi (similarity.py)        -> oyun AGIRLIGI
+      r_uj-mu_u: u, j'yi kendi ortalamasina gore ne kadar sevdi -> oyun YONU (+ sevdi, - sevmedi)
+      exp(...) : puan ne kadar eski? (tazelik, tau gun)        -> eski zevkin etkisi azalir
+    Sezgi: kullanicinin puanladigi her film, kendi komsularina "oy" verir; oylar toplanir.
+
+Neden paydada normalizasyon yok? Ders kitabi formulu toplami sum_j |s_ij| ile boler (agirlikli ortalama).
+Bu, tek bir filme hafifce benzeyen nadir filmleri cok filmden destek alanlarla esitleyip ilk-10 listesini bozar;
+projede olculdu: siralama basarisi yariya dustu. Biz siralama yapiyoruz, puan tahmini degil.
+(ML-25M dogrulama: tau=365 gun NDCG@10'u %2,8 artirdi; satir normalizasyonu ise %27 dusurdu.)
 """
 from __future__ import annotations
-
 import numpy as np
 import scipy.sparse as sp
 from sklearn.preprocessing import normalize
-
 from filmrec.models.similarity import Components, center_rows, neighbor_graph, user_means
 
 
 class Popularity:
+    """Taban cizgisi: herkese ayni listeyi, en cok puanlanan filmleri onerir. Kisisellestirme yok."""
     name = "Populerlik"
 
     def fit(self, R: sp.csr_matrix):
+        # (R != 0).sum(axis=0): her sutunda (filmde) kac dolu hucre var = filmi kac kisi puanlamis
         self.count_ = np.asarray((R != 0).sum(axis=0)).ravel().astype(np.float32)
         return self
 
     def score(self, R_rows: sp.csr_matrix, self_idx=None) -> np.ndarray:
+        # Her kullaniciya ayni skor satiri (np.tile: satiri kullanici sayisi kadar alt alta kopyala)
         return np.tile(self.count_, (R_rows.shape[0], 1))
 
 
 class ItemKNN:
-    """Film bazli KNN. Benzerlik grafigi disaridan (Components) uretilir; boylece ayni bilesenlerle
-    davranis (gamma=0), saf icerik (content_only) ve hibrit modeller kurulur."""
+    """Film bazli KNN (ana model). Benzerlik tablolari (Components) disaridan verilir; boylece ayni tablolarla
+    davranis (gamma=0, "klasik"), saf icerik (content_only) ve hibrit (gamma>0) modeller kurulur."""
 
     def __init__(self, components: Components, k: int = 100, shrink: float = 100.0, gamma: float = 0.0,
                  tau: float | None = None, content_only: bool = False, name: str | None = None,
                  gamma_cold: float | None = None):
+        # k: film basina tutulan komsu sayisi | shrink: lambda (guven agirligi) | gamma: icerik agirligi
+        # tau: tazelik (gun), None = yok | content_only: yalnizca Genome benzerligi | gamma_cold: deney ayari
         self.c, self.k, self.shrink, self.gamma, self.tau = components, k, shrink, gamma, tau
         self.content_only, self.gamma_cold = content_only, gamma_cold
         kind = "Icerik-KNN" if content_only else ("Hibrit-KNN" if gamma > 0 else "Item-KNN")
         self.name = name or f"{kind}(k={k},lambda={shrink},gamma={gamma},tau={tau})"
 
     def fit(self, R: sp.csr_matrix, ts: sp.csr_matrix | None = None):
-        """ts: R ile ayni seyreklik yapisinda zaman damgalari (saniye); yakinlik agirligi icin."""
-        R = R.tocsr()
-        self.global_mean_ = float(R.data.mean())
-        self.item_mean_ = self._item_means(R)
+        """Egitim: her film icin en yakin k komsuyu sec; tau icin her puanin "yasini" hesapla.
+
+        ts: R ile ayni hucrelerde puanlarin zamani (Unix saniyesi). Verilmezse tazelik uygulanmaz.
+        """
+        # --- 1) Komsu grafigi: S_[i, j] = i'nin en yakin k komsusundan biriyse benzerlik, degilse 0 -----------
         self.S_ = neighbor_graph(self.c, self.k, self.shrink, self.gamma, content_only=self.content_only,
                                  gamma_cold=self.gamma_cold)
-        self.S_abs_ = abs(self.S_).tocsr()
+
+        # --- 2) Puan yaslari (tazelik icin) ---------------------------------------------------------------
+        # yas = kullanicinin EN SON puanindan bu puana kac gun gecmis. Son puan: 0 gun, bir yil once: 365 gun.
         self.age_ = None
         if ts is not None:
             ts = ts.tocsr().astype(np.float64)
-            nonempty = np.diff(ts.indptr) > 0
-            last = np.zeros(ts.shape[0])
-            if ts.nnz:                                  # bos satirlar reduceat'i bozar: yalnizca dolu satirlar
-                last[nonempty] = np.maximum.reduceat(ts.data, ts.indptr[:-1][nonempty])
-            age = ts.copy()
-            age.data = ((np.repeat(last, np.diff(ts.indptr)) - ts.data) / 86400.0).astype(np.float32)
-            self.age_ = age
+            # Her kullanicinin en son puan zamani. reduceat bos satirda hata verdigi icin yalnizca dolu satirlar.
+            dolu = np.diff(ts.indptr) > 0
+            son = np.zeros(ts.shape[0])
+            if ts.nnz:
+                son[dolu] = np.maximum.reduceat(ts.data, ts.indptr[:-1][dolu])
+            # Her hucre icin: (kullanicinin son zamani - bu puanin zamani) / 86400 saniye = gun
+            yas = ts.copy()
+            yas.data = ((np.repeat(son, np.diff(ts.indptr)) - ts.data) / 86400.0).astype(np.float32)
+            self.age_ = yas
         return self
 
-    def _item_means(self, R: sp.csr_matrix, lam: float = 5.0) -> np.ndarray:
-        s = np.asarray(R.sum(axis=0)).ravel()
-        n = np.asarray((R != 0).sum(axis=0)).ravel()
-        return ((s + lam * self.global_mean_) / (n + lam)).astype(np.float32)
-
     def score(self, R_rows: sp.csr_matrix, self_idx=None) -> np.ndarray:
-        """self_idx verilirse (egitimdeki kullanicilar) ve tau tanimliysa eski puanlarin agirligi azaltilir.
-        Yeni (egitimde olmayan) kullanicilarda zaman bilgisi yoktur; agirlik uygulanmaz."""
-        R_rows = R_rows.tocsr()
-        D = center_rows(R_rows, user_means(R_rows))
-        if self.age_ is not None and self.tau and self_idx is not None:
-            W = self.age_[np.asarray(self_idx)].tocsr()
-            W.data = np.exp(-W.data / self.tau).astype(np.float32)
-            D = D.multiply(W).tocsr()
-        return (D @ self.S_.T).toarray()
+        """Kullanicilarin her film icin skoru: skor(u, i) = SUM_j s_ij * (r_uj - mu_u) * exp(-yas_uj / tau).
 
-    def predict(self, R_rows: sp.csr_matrix, delta: float = 1.0) -> np.ndarray:
-        """Puan tahmini (0.5-5)."""
-        R_rows = R_rows.tocsr().astype(np.float32, copy=True)
-        D = R_rows.copy()
-        D.data -= self.item_mean_[D.indices]
-        M = R_rows.copy()
-        M.data[:] = 1.0
-        num = (D @ self.S_.T).toarray()
-        den = (M @ self.S_abs_.T).toarray()
-        return np.clip(self.item_mean_[None, :] + num / (den + delta), 0.5, 5.0)
+        R_rows  : skorlanacak kullanicilarin puan satirlari
+        self_idx: bu satirlarin egitimdeki kullanici numaralari (yaslari bulmak icin). Web sitesindeki yeni bir
+                  kullanicinin zaman bilgisi yoktur; o zaman tazelik uygulanmaz.
+        """
+        R_rows = R_rows.tocsr()
+
+        # 1) Oyun yonu: her puandan kullanicinin ortalamasini cikar (r_uj - mu_u). Sevdigi film +, sevmedigi -.
+        sapma = center_rows(R_rows, user_means(R_rows))
+
+        # 2) Tazelik: her sapmayi exp(-yas / tau) ile carp. 0 gun -> 1, 365 gun -> 0,37, 3 yil -> 0,05.
+        if self.age_ is not None and self.tau and self_idx is not None:
+            agirlik = self.age_[np.asarray(self_idx)].tocsr()
+            agirlik.data = np.exp(-agirlik.data / self.tau).astype(np.float32)
+            sapma = sapma.multiply(agirlik).tocsr()
+
+        # 3) Oylari topla: (kullanici x film) @ (film x film)^T  ->  formuldeki SUM_j.
+        #    S_'nin i. satiri i'nin komsulari; yalnizca kullanicinin puanladigi komsular katki verir.
+        #    Tek bir matris carpimi tum kullanicilar x tum filmler icin skoru birden hesaplar.
+        return (sapma @ self.S_.T).toarray()
 
 
 class UserKNN:
-    """Kullanici bazli KNN. 162 bin kullanicinin hepsiyle benzerlik pahali oldugu icin komsular rastgele
-    bir kullanici havuzundan (pool) secilir; degerlendirilen kullanicinin kendisi haric tutulur."""
+    """Kullanici bazli KNN (karsilastirma icin): "sana benzeyen kisiler neyi sevmis?"
+
+    Item-KNN ile ayni fikir, ters yonde: komsular filmler degil KULLANICILAR. Sonuc Item-KNN ile istatistiksel olarak
+    ayni cikti (NDCG@10 0,126 vs 0,124); Item-KNN'i komsulari onceden hesaplanabildigi (hizli) ve "Up'i sevdigin icin"
+    diye aciklanabildigi icin sectik. 162 bin kullanicinin hepsiyle benzerlik pahali oldugu icin komsular rastgele
+    bir kullanici havuzundan (pool) secilir; degerlendirilen kullanicinin kendisi haric tutulur.
+    """
 
     def __init__(self, k: int = 100, shrink: float = 10.0, pool: int = 30000, seed: int = 42, chunk: int = 500):
         self.k, self.shrink, self.pool, self.seed, self.chunk = k, shrink, pool, seed, chunk

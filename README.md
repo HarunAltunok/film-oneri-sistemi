@@ -7,13 +7,13 @@ Veriden web sitesi paketine kadar her adım **tek komutla, tekrarlanabilir ve ö
 
 ## Sonuçlar (test kümesi, 10.000 kullanıcı, zamana dayalı bölme)
 
-| Model | NDCG@10 | Precision@10 | Kapsama | RMSE |
-|---|---|---|---|---|
-| Popülerlik (taban çizgisi) | 0,073 | 0,055 | %1,3 | — |
-| User-KNN | 0,126 | 0,095 | %5,4 | — |
-| **Item-KNN** | **0,124** | **0,095** | %17,8 | 0,870 |
-| İçerik-KNN (yalnız Tag Genome) | 0,062 | 0,047 | %43,4 | — |
-| **Hibrit-KNN** (bu proje) | **0,124** | **0,095** | **%18,7** | **0,869** |
+| Model | NDCG@10 | Precision@10 | Kapsama |
+|---|---|---|---|
+| Popülerlik (taban çizgisi) | 0,073 | 0,055 | %1,3 |
+| User-KNN | 0,126 | 0,095 | %5,4 |
+| **Item-KNN** | **0,124** | **0,095** | %17,8 |
+| İçerik-KNN (yalnız Tag Genome) | 0,062 | 0,047 | %43,4 |
+| **Hibrit-KNN** (bu proje) | **0,124** | **0,095** | **%18,7** |
 
 **Eşleşik bootstrap (%95 güven aralığı):**
 - Item-KNN, popülerliği **anlamlı** biçimde geçiyor: +0,051 [+0,048, +0,055] (**+%70**).
@@ -28,6 +28,10 @@ Veriden web sitesi paketine kadar her adım **tek komutla, tekrarlanabilir ve ö
 | **Hibrit-KNN** | **0,112** | **0,196** |
 
 Hibrit, hiç görülmemiş filmleri klasik KNN'den **13 kat daha iyi** sıralıyor; bilinen filmlerde ise hiçbir şey kaybettirmiyor.
+
+**2020–2026 filmleri:** Bu filmlerin Tag Genome'u yok; Genome'larını **TMDB metninden tahmin ediyoruz** (anahtar kelime, tür, yönetmen, oyuncu, özet).
+Saklanan filmlerle test edildi: rafta NDCG@10 **0,070**. Genome'suz durumda 0,008 (8,4 kat iyi), gerçek Genome ile 0,112.
+Örnek: Toy Story, Kayıp Balık Nemo ve Yukarı Bak seven birine yeni filmler rafı → Soul, Toy Story 5, Inside Out 2.
 Yeni filmleri ana listeye sokmanın bir bedeli var (bkz. `reports/evaluate/yeni_film_odunlesimi.png`); bu yüzden sitede yeni filmler ayrı bir rafta gösterilir.
 
 ## Yöntem
@@ -62,7 +66,7 @@ make setup        # sanal ortam + bağımlılıklar (uv gerekir)
 make all          # dvc repro: veriyi indirir, hazırlar, eğitir, değerlendirir, web paketini çıkarır (~15 dk)
 make demo         # komut satırında örnek öneri
 make mlflow       # deney arayüzü: http://127.0.0.1:5000
-make test         # 21 birim testi
+make test         # 25 birim testi
 ```
 
 Film detayları (Türkçe başlık/özet, afiş, fragman, oyuncular) ve 2020–2026 filmleri için TMDB anahtarı gerekir:
@@ -77,7 +81,7 @@ make tmdb                     # TMDB aşamalarını yeniden çalıştırır, ard
 ```
 download ─► explore
    └─► filter ─┬─► catalog_ml ─┬─► tmdb_ml ─┐
-               │   genome ─────┼────────────┼─► merge ─────────────────────────┐
+               │   genome ─────┼────────────┼─► merge ─► genome_predict ───────┐
                │               └─► tmdb_new ┘                                  │
                └─► split ─► train (fit→val, MLflow) ─► evaluate (test) ─► export (models/)
 ```
@@ -90,7 +94,7 @@ download ─► explore
 | Sızıntı önleme | Zamana dayalı bölme ve otomatik sızıntı kontrolü (0 ihlal) |
 | Deney takibi | MLflow: 72 ızgara denemesi ve değerlendirme (`mlflow.db`) |
 | Metrik takibi | `dvc metrics show`, `dvc plots show`; metrikler git'te |
-| Test ve CI | 21 birim testi (sentetik veri), ruff; GitHub Actions |
+| Test ve CI | 25 birim testi (sentetik veri), ruff; GitHub Actions |
 | Dokümantasyon | [Veri kartı](docs/VERI_KARTI.md), [Model kartı](docs/MODEL_KARTI.md) |
 | Lisans uyumu | MovieLens verisi git'e girmez (yeniden dağıtım yasak); herkes `dvc repro` ile üretir |
 
@@ -110,10 +114,11 @@ for r in rec.recommend({matrix: 5.0, inception: 4.5}, n=10):
 
 rec.similar(matrix)       # benzer filmler; her biri "davranis" ya da "icerik" etiketli
 rec.popular(20)           # ilk açılışta gösterilecek popüler filmler
+rec.new_releases({matrix: 5.0}, n=10)   # yeni filmler rafı (2020–2026)
 ```
 
 - **Afiş:** `https://image.tmdb.org/t/p/w342{poster_path}` · **Fragman:** `https://www.youtube.com/watch?v={trailer_key}`
-- **Katalog:** 14.529 film (13.172 MovieLens + 1.357 yeni, 2020–2026). Yeni filmler katalogda ve `items.parquet`'te var ama henüz öneri modeline bağlı değil (puan ve Tag Genome yok; içerik benzerliği TMDB metninden üretilmeli).
+- **Katalog:** 14.529 film (13.172 MovieLens + 1.357 yeni, 2020–2026). Yeni filmler için `rec.new_releases(puanlar)` kullanın (ayrı raf; ana listede yer almazlar).
 - **Atıf zorunlu:** "This product uses the TMDB API but is not endorsed or certified by TMDB." ve MovieLens / GroupLens.
 
 ## Klasör yapısı
@@ -121,7 +126,7 @@ rec.popular(20)           # ilk açılışta gösterilecek popüler filmler
 ```
 src/filmrec/
   data/        download, explore, filter, catalog_ml, genome, tmdb*, merge, split, schemas (pandera)
-  models/      similarity (hibrit benzerlik), knn (Item/User/Popülerlik), metrics, data_io
+  models/      similarity (hibrit benzerlik), knn (Item/User/Popülerlik), genome_text (metinden Genome), metrics
   train.py     ızgara araması → MLflow
   evaluate.py  test, bootstrap, yeni film deneyi, ödünleşim
   export.py    üretim modeli → models/
@@ -139,3 +144,14 @@ tests/         birim testleri
 - M. Deshpande, G. Karypis. 2004. *Item-Based Top-N Recommendation Algorithms.* ACM TOIS 22(1).
 - Kütüphaneler: NumPy, SciPy, pandas, scikit-learn (yalnızca normalizasyon), pandera, DVC, MLflow.
 - Yapay zekâ araçları: Bu projenin iskeleti ve kodu Claude (Anthropic) ile birlikte geliştirildi; ekip tarafından incelenip anlaşılmalıdır.
+
+## Lisans
+
+- **Kod:** [MIT Lisansı](LICENSE). Kodu kullanabilir, değiştirebilir ve dağıtabilirsiniz.
+- **Veri bu depoda yoktur** ve kendi lisanslarına tabidir:
+  - **MovieLens 25M ve Tag Genome** (GroupLens Research, University of Minnesota): araştırma ve eğitim amaçlı
+    kullanılabilir, yeniden dağıtılamaz. Bu yüzden ham veri, ondan türetilen model dosyaları (`models/*.parquet`) ve
+    ara çıktılar depoya konmaz; herkes `dvc repro` ile kendi bilgisayarında üretir.
+    Atıf: F. M. Harper, J. A. Konstan. 2015. *The MovieLens Datasets: History and Context.* ACM TiiS 5(4).
+  - **TMDB:** This product uses the TMDB API but is not endorsed or certified by TMDB. Kendi API anahtarınızı
+    `.env` dosyasına koyun; anahtar depoya girmez.

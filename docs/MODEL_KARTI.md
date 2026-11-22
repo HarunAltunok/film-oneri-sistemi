@@ -36,13 +36,13 @@ MovieLens 25M, filtrelenmiş: 24.639.412 puan · 162.242 kullanıcı · 13.172 f
 
 ## Değerlendirme (test, 10.000 kullanıcı, "beğendi" = 4+ puan)
 
-| Model | NDCG@10 | Precision@10 | Recall@10 | Hit@10 | Kapsama | RMSE |
-|---|---|---|---|---|---|---|
-| Popülerlik | 0,0727 | 0,0554 | 0,0556 | 0,317 | 0,013 | — |
-| User-KNN | 0,1263 | 0,0948 | 0,1029 | 0,481 | 0,054 | — |
-| Item-KNN (klasik, γ=0) | 0,1239 | 0,0951 | 0,0910 | 0,471 | 0,178 | 0,870 |
-| İçerik-KNN (yalnız Genome) | 0,0620 | 0,0471 | 0,0412 | 0,304 | 0,434 | — |
-| **Hibrit-KNN** | **0,1239** | **0,0949** | **0,0909** | **0,471** | **0,187** | **0,869** |
+| Model | NDCG@10 | Precision@10 | Recall@10 | Hit@10 | Kapsama |
+|---|---|---|---|---|---|
+| Popülerlik | 0,0727 | 0,0554 | 0,0556 | 0,317 | 0,013 |
+| User-KNN | 0,1263 | 0,0948 | 0,1029 | 0,481 | 0,054 |
+| Item-KNN (klasik, γ=0) | 0,1239 | 0,0951 | 0,0910 | 0,471 | 0,178 |
+| İçerik-KNN (yalnız Genome) | 0,0620 | 0,0471 | 0,0412 | 0,304 | 0,434 |
+| **Hibrit-KNN** | **0,1239** | **0,0949** | **0,0909** | **0,471** | **0,187** |
 
 **Eşleşik bootstrap (1.000 yeniden örnekleme, %95 GA):**
 
@@ -77,6 +77,47 @@ Yeni filmlere ayrı bir içerik ağırlığı (γ_yeni) verildiğinde:
 
 **Karar:** Ana liste genel kaliteyi korur (γ_yeni = γ). Yeni filmler ayrı bir "yeni filmler" rafında hibrit skoruyla sıralanır.
 
+## Yeni filmler (2020–2026): TMDB metninden tahmini Genome
+
+Yeni filmlerin MovieLens puanı ve Tag Genome'u yok. Eski filmlerden "metin → Genome" ilişkisi öğrenilip yeni filmlere
+uygulanıyor (`models/genome_text.py`, DVC aşaması `genome_predict`):
+
+- **Özellikler:** TF-IDF; anahtar kelimeler, tür, yönetmen, ilk 5 oyuncu, dil, on yıl ve İngilizce özet.
+- **Tahmin:** (a) Ridge regresyon ile Genome'un 128 boyutlu PCA özeti, (b) metince en benzer 50 eski filmin Genome ortalaması (metin-KNN); ikisinin ortalaması.
+- **Kapsam:** 13.037 Genome'lu filmle eğitildi, 1.359 Genome'suz film için tahmin üretildi.
+
+**Doğrulama** (Genome'lu filmlerin %10'u saklandı):
+
+| Yöntem | Kosinüs (gerçek Genome ile) | İçerik komşusu örtüşmesi @50 |
+|---|---|---|
+| Ortalama Genome (taban) | 0,000 | 0,004 |
+| Metin-KNN | 0,597 | 0,304 |
+| Ridge | 0,633 | 0,350 |
+| **Ortalama (seçilen)** | **0,648** | **0,353** |
+
+**Uçtan uca** (658 film puanı ve Genome'u ile birlikte saklandı; "yeni filmler rafında" sıralama, NDCG@10):
+
+| Genome kaynağı | NDCG@10 | Recall@10 |
+|---|---|---|
+| Yok | 0,008 | 0,017 |
+| **TMDB metninden tahmin** | **0,070** | **0,121** |
+| Gerçek Genome (üst sınır) | 0,112 | 0,196 |
+
+Tahmini Genome, Genome'suz duruma göre 8,4 kat iyi ve gerçek Genome'un sağladığı faydanın yaklaşık %62'sine ulaşıyor.
+
+**Rafta TMDB popülerliği:** Raf skoru `z(içerik skoru) + β · z(log TMDB oy sayısı)`.
+
+| β | NDCG@10 | Kapsama |
+|---|---|---|
+| 0 | 0,070 | %4,7 |
+| 0,5 | 0,079 | %4,4 |
+| **1 (seçilen)** | **0,087** | **%4,2** |
+| 2 | 0,102 | %3,2 |
+
+⚠️ TMDB oy sayıları bugüne ait; 2019 öncesi test için gelecekten bilgi taşıdıkları için bu tablo **iyimserdir**.
+Gerçek kullanımda, 2020–2026 filmleri için bugünkü oy sayıları meşru bir bilgidir. β = 1, doğruluğu artırırken
+kişiselleştirmeyi korur. Saf popülerlik daha yüksek NDCG verir, ama herkese aynı ~10 filmi önerir.
+
 ## Yorum
 
 1. **KNN çalışıyor:** Popülerliğe göre +%70, istatistiksel olarak anlamlı.
@@ -90,7 +131,7 @@ Yeni filmlere ayrı bir içerik ağırlığı (γ_yeni) verildiğinde:
 - **Çevrimdışı değerlendirme:** Kullanıcının test döneminde puanladığı filmler ölçülüyor. Önerilen ama izlenmemiş bir film "yanlış" sayılır; gerçek beğeni ancak canlı testle (A/B) ölçülebilir.
 - **Yeni kullanıcı:** En az birkaç puan gerekir; hiç puanı yoksa popüler filmler gösterilir.
 - **Açıklamalar modelin gerekçesidir, nedensel değildir.** Kullanıcının neden beğendiğini değil, modelin neden önerdiğini anlatır.
-- **2020 sonrası filmler:** Tag Genome yok; içerik benzerliği için TMDB metni gerekir (henüz modelde değil).
+- **2020 sonrası filmler:** Genome'ları metinden tahmin ediliyor; gerçek Genome'un faydasının yaklaşık %62'si. Bazı raf önerileri az bilinen filmlere kayabiliyor (ör. bilim kurgu sevene "The Great Flood").
 - **Veri:** 2019'da biten, gönüllü MovieLens kullanıcılarına ait puanlar; genel kitleyi temsil etmez.
 
 ## Kullanım
@@ -101,4 +142,8 @@ rec = Recommender()
 rec.recommend({rec.search("matrix")[0]: 5.0}, n=10)
 ```
 
-Paket: `models/neighbors.parquet` (film başına 50 komşu, benzerlik bileşenleriyle), `models/items.parquet`, `models/model_card.json`.
+```python
+rec.new_releases({rec.search("toy story")[0]: 5.0}, n=10)   # yeni filmler rafı (2020–2026)
+```
+
+Paket: `models/neighbors.parquet` (14.529 film, film başına 50 komşu, benzerlik bileşenleriyle), `models/items.parquet`, `models/model_card.json`.

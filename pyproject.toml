@@ -23,6 +23,8 @@ dependencies = [
 [project.optional-dependencies]
 mlops = ["dvc>=3.50", "mlflow>=2.15"]
 dev = ["pytest>=8", "ruff>=0.6"]
+# deneyler/sinir_agi (SASRec, HSTU). NVIDIA RTX 50 serisi icin torch CUDA 12.8 surumuyle kurulmali (bkz. README orada)
+nn = ["torch>=2.7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -35,5 +37,11 @@ line-length = 120
 target-version = "py311"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
+# "I" (import siralama) kurali bilerek kapali: import'lar arasinda bos satir olsa da olmasa da kabul edilir.
+select = ["E", "F", "B", "UP"]
 ignore = ["E741"]
+
+[tool.pyright]
+# VS Code'daki tip kontrolu kapali: pandas/numpy tiplerinde cok sayida yanlis alarm veriyordu.
+# Asil hatalari ruff (make lint) ve testler (make test) yakaliyor.
+typeCheckingMode = "off"

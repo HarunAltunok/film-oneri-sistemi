@@ -104,9 +104,6 @@
   ],
   "genome_films": 13816,
   "genome_tags": 1128,
-  "links_missing_tmdb": 107,
-  "movies_no_genre": 5062,
-  "movies_no_year": 412,
   "duplicate_ratings": 0,
   "ratings_out_of_range": 0
 }

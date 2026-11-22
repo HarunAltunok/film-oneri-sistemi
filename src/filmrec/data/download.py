@@ -1,4 +1,8 @@
-"""V1 - Ham veriyi indir, MD5 ile dogrula ve ac.
+"""
+Bu dosya dataları zip olarak indirip açmak için gerekli
+Data seti pushlanmayacağı için gerekli.İçeriği anlamanıza gerek yok.
+
+V1 - Ham veriyi indir, MD5 ile dogrula ve ac.
 
 Cikti: data/raw/ml-25m/{ratings,movies,tags,links,genome-scores,genome-tags}.csv
 Zip zaten varsa yeniden indirilmez; ama her calismada MD5 kontrol edilir.
