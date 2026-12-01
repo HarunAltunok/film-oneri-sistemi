@@ -1,0 +1,14 @@
+{
+  "secilen": "sasrec",
+  "kural": "en yuksek dogrulama (val) NDCG@10",
+  "val_ndcg@10": 0.17103286876428173,
+  "test_ndcg@10": 0.15232446703017508,
+  "item_knn_test_ndcg@10": 0.12393711839554443,
+  "bootstrap_model_eksi_knn": {
+    "diff": 0.028387348634630643,
+    "ci_low": 0.023605353995257716,
+    "ci_high": 0.033137723737655424,
+    "significant": true,
+    "n_users": 9785
+  }
+}
