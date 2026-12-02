@@ -93,7 +93,8 @@ def test_evaluate_and_bootstrap():
 
 def test_recommender_package_roundtrip(tmp_path):
     items = pd.DataFrame({
-        "item": [0, 1, 2], "title": ["A", "B", "C"], "title_tr": [None, "Be", None], "alt_title": [None] * 3,
+        "item": [0, 1, 2], "title": ["A", "B", "C"],
+        "title_en": [None] * 3, "title_tr": [None, "Be", None], "alt_title": [None] * 3,
         "year": pd.array([2000, 2001, 2022], dtype="Int64"), "genres": [["Drama"], ["Drama"], ["Sci-Fi"]],
         "genome_tags": [["x", "y"], ["x", "z"], []], "has_genome": [True, True, False],
         "poster_path": [None] * 3, "n_ratings": [10, 5, 0], "pop_rank": [1, 2, 3],

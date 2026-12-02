@@ -74,7 +74,6 @@ hit [0. 1. 0. 1.] DCG 1.062 IDCG 1.631 NDCG 0.651
 | Recall@10 | isabet sayısı / beğenilen film sayısı | 0,091 |
 | Hit@10 | en az bir isabet varsa 1 | 0,471 (%47) |
 | Kapsama | bütün kullanıcılara önerilen farklı film sayısı / katalog | %17,8 |
-| Yenilik (novelty) | önerilen filmler ne kadar az bilinen (−log₂ popülerlik) | 2,83 |
 | head_share | önerilerin yüzde kaçı en popüler %20 filmden | %99 |
 
 ---
@@ -119,11 +118,11 @@ hit [0. 1. 0. 1.] DCG 1.062 IDCG 1.631 NDCG 0.651
 
 ```python
 42     n_items = R_train.shape[1]
-43     pop = np.asarray((R_train != 0).sum(axis=0)).ravel() + 1
+43     pop = np.asarray((R_train != 0).sum(axis=0)).ravel()
 44     head = pop >= np.quantile(pop, 0.8)
 45     disc = _dcg_discount(k)
 ```
-- **Satır 43:** Her filmin eğitimdeki popülerliği (+1: log(0) olmasın).
+- **Satır 43:** Her filmin eğitimdeki popülerliği (kaç kişi puanlamış).
 - **Satır 44:** En popüler %20 film ("baş"; kalanı "kuyruk").
 - **Satır 45:** İndirimler: `1 / log2([2, 3, ..., 11])`.
 
@@ -145,25 +144,24 @@ hit [0. 1. 0. 1.] DCG 1.062 IDCG 1.631 NDCG 0.651
 57             Rc.append(hit.sum() / len(relevant))
 58             N.append(float((hit * disc).sum() / idcg))
 59             H.append(float(hit.any()))
-60             NOV.append(float(np.mean(-np.log2(pop[r] / R_train.shape[0]))))
-61             HEAD.append(float(head[r].mean()))
-62             rec_items.update(r.tolist())
+60             HEAD.append(float(head[r].mean()))
+61             rec_items.update(r.tolist())
 ```
 - **Satır 54:** 10 öneri için isabet dizisi: `[0, 1, 0, 1, ...]`.
 - **Satır 55:** İdeal DCG: Beğenilen film sayısı kadar (en fazla 10) indirimin toplamı.
 - **Satır 56–59:** Precision, Recall, NDCG, Hit. Elle yaptığımız hesabın aynısı.
-- **Satır 60:** Yenilik: Önerilen filmler ne kadar az kişinin bildiği filmler?
-- **Satır 62:** Kapsama için önerilen bütün filmleri bir kümede topla.
+- **Satır 60:** Önerilerin ne kadarı en popüler %20 filmden (head_share).
+- **Satır 61:** Kapsama için önerilen bütün filmleri bir kümede topla.
 
 ```python
-63     return {
-64         f"ndcg@{k}": float(np.mean(N)), ...
-66         "head_share": float(np.mean(HEAD)), "n_users": int(len(users)),
-67         "per_user": pd.Series(N, index=users, name="ndcg"),
-68     }
+62     return {
+63         f"ndcg@{k}": float(np.mean(N)), ...
+65         "head_share": float(np.mean(HEAD)), "n_users": int(len(users)),
+66         "per_user": pd.Series(N, index=users, name="ndcg"),
+67     }
 ```
-- **Satır 64–66:** Bütün kullanıcıların ortalaması.
-- **Satır 67:** **Kullanıcı başına** NDCG de döndürülür; bootstrap için gerekli.
+- **Satır 63–65:** Bütün kullanıcıların ortalaması.
+- **Satır 66:** **Kullanıcı başına** NDCG de döndürülür; bootstrap için gerekli.
 
 ---
 
@@ -179,21 +177,21 @@ Biz sınav yerine **kullanıcıları** yeniden örnekliyoruz. **Eşleşik** (pai
 karşılaştırılır.
 
 ```python
-71 def paired_bootstrap(a: pd.Series, b: pd.Series, n: int = 1000, seed: int = 0) -> dict:
-73     common = a.index.intersection(b.index)
-74     d = (a.loc[common] - b.loc[common]).to_numpy()
-75     rng = np.random.default_rng(seed)
-76     means = d[rng.integers(0, len(d), size=(n, len(d)))].mean(axis=1)
-77     lo, hi = np.percentile(means, [2.5, 97.5])
-78     return {"diff": float(d.mean()), "ci_low": float(lo), "ci_high": float(hi),
-79             "significant": bool(lo > 0 or hi < 0), "n_users": int(len(d))}
+70 def paired_bootstrap(a: pd.Series, b: pd.Series, n: int = 1000, seed: int = 0) -> dict:
+72     common = a.index.intersection(b.index)
+73     d = (a.loc[common] - b.loc[common]).to_numpy()
+74     rng = np.random.default_rng(seed)
+75     means = d[rng.integers(0, len(d), size=(n, len(d)))].mean(axis=1)
+76     lo, hi = np.percentile(means, [2.5, 97.5])
+77     return {"diff": float(d.mean()), "ci_low": float(lo), "ci_high": float(hi),
+78             "significant": bool(lo > 0 or hi < 0), "n_users": int(len(d))}
 ```
-- **Satır 73–74:** Her iki modelde de bulunan kullanıcılar; kullanıcı başına fark (A − B).
-- **Satır 76:** `rng.integers(0, len(d), size=(1000, 9785))`: 1.000 satır, her satırda 9.785 rastgele kullanıcı
+- **Satır 72–73:** Her iki modelde de bulunan kullanıcılar; kullanıcı başına fark (A − B).
+- **Satır 75:** `rng.integers(0, len(d), size=(1000, 9785))`: 1.000 satır, her satırda 9.785 rastgele kullanıcı
   numarası (tekrar olabilir). Her satırın ortalaması = bir yeniden örneklemenin ortalama farkı. Döngü yok,
   1.000 bootstrap tek satırda.
-- **Satır 77:** Bu 1.000 ortalamanın %2,5 ve %97,5 yüzdelikleri = **%95 güven aralığı**.
-- **Satır 79:** Aralık sıfırı **içermiyorsa** fark anlamlı.
+- **Satır 76:** Bu 1.000 ortalamanın %2,5 ve %97,5 yüzdelikleri = **%95 güven aralığı**.
+- **Satır 78:** Aralık sıfırı **içermiyorsa** fark anlamlı.
 
 Gerçek sonuçlar:
 

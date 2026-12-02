@@ -122,11 +122,22 @@ Filmlerin %5'i (**658 film**) eğitimden tamamen saklandı: model bu filmlere ai
 
 | Model | Doğrulama NDCG@10 | Test NDCG@10 | Item-KNN ile fark (%95 GA) |
 |---|---|---|---|
-| SASRec | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] |
-| HSTU | [DOLDURULACAK] | [DOLDURULACAK] | [DOLDURULACAK] |
+| **SASRec** (seçilen) | 0,171 | **0,152** (+%23) | +0,028 [+0,024, +0,033], anlamlı |
+| HSTU | 0,170 | 0,155 (+%25) | +0,031 [+0,026, +0,035], anlamlı |
+| Item-KNN (karşılaştırma) | — | 0,124 | — |
 
-Ahmet'in eğitimi bitince `python deneyler/sinir_agi/karsilastir.py` çıktısından doldurulacak.
-Ön deneme (verinin %12'si) sonuçları **raporlanmaz**; yalnızca kodun öğrendiğini doğrulamak içindi.
+| | Hit@10 | Kapsama | head_share |
+|---|---|---|---|
+| SASRec | %55,0 | %45,0 | %91 |
+| HSTU | %56,1 | %41,1 | %92 |
+| Item-KNN | %47,1 | %17,8 | %99 |
+
+- Eğitimi Ahmet yaptı (RTX 5070 Ti, CUDA; 2026-12-01). Erken durdurma: SASRec en iyi epoch 30, HSTU 26.
+  Ayarlar ikisinde aynı: dizi uzunluğu 200, boyut 128, 2 katman, 2 dikkat kafası, dropout 0,2.
+- **Seçim doğrulamaya göre:** SASRec (val 0,1710 > 0,1701). HSTU testte biraz daha iyi çıktı ama test'e bakarak
+  seçim yapılmaz. İkisinin farkı çok küçük.
+- Item-KNN sayıları `reports/evaluate/metrics.json` ile birebir aynı: aynı 9.785 kullanıcı, aynı ölçüm.
+- Ön deneme (verinin %12'si) sonuçları **raporlanmaz**; yalnızca kodun öğrendiğini doğrulamak içindi.
 
 ## 6. Söylenmemesi gerekenler
 

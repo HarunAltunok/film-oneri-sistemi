@@ -108,7 +108,7 @@ Bütün ayarlar `params.yaml` dosyasında, rastgelelik sabit bir tohumla (42) ko
 komutu aynı sonuçları yeniden üretir. Ayrıca 25 birim testi ve GitHub üzerinde otomatik test (CI) var.
 
 **20. Sinir ağı daha iyiyse neden ana model değil?**
-[Ahmet'in sonuçlarına göre güncellenecek.] Ödevin konusu KNN. KNN önerisini açıklayabiliyor ("şu filmi
+Sinir ağı (SASRec) gerçekten daha iyi sıralıyor: NDCG@10 0,152'ye karşı 0,124, fark anlamlı. Ama ödevin konusu KNN. KNN önerisini açıklayabiliyor ("şu filmi
 sevdiğin için"), içerikle birleşerek hiç puanı olmayan yeni filmleri önerebiliyor ve sitede GPU gerektirmeden
 anında çalışıyor. Sinir ağını, doğruluğun sınırını görmek için aynı kurallarla yaptığımız bir deney olarak sunduk.
 

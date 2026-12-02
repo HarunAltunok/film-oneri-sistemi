@@ -46,10 +46,11 @@ def main() -> int:
 
     filmler = []
     for r in items.itertuples():
+        en = _metin(r.title_en) or r.title                   # TMDB Ingilizce adi, yoksa MovieLens adi
         filmler.append({
             "id": int(r.item),
-            "baslik": _metin(r.title_tr) or r.title,          # Turkce baslik yoksa Ingilizce
-            "baslik_en": r.title,
+            "baslik": _metin(r.title_tr) or en,               # Turkce baslik yoksa Ingilizce
+            "baslik_en": en,
             "yil": None if pd.isna(r.year) else int(r.year),
             "turler": _liste(r.genres),
             "etiketler": _liste(r.genome_tags),              # Genome etiketleri (yeni filmlerde tahmini)

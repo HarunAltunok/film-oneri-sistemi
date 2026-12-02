@@ -94,11 +94,20 @@ Sinir ağı KNN ile **aynı** koşullarda ölçülür:
 | HSTU | 0,120 (hâlâ yükseliyordu) | 0,127 |
 | Item-KNN (aynı 1.000 kullanıcı) | — | 0,117 |
 
-Tam eğitimi Ahmet RTX 5070 Ti ekran kartında yapacak (`deneyler/sinir_agi/README.md`).
+
+**Nihai sonuçlar** (Ahmet, RTX 5070 Ti, tam veri, 9.785 test kullanıcısı; `sonuclar/`):
+
+| | Doğrulama NDCG@10 | Test NDCG@10 | Item-KNN ile fark (%95 GA) |
+|---|---|---|---|
+| **SASRec** (doğrulamaya göre seçildi) | 0,171 | **0,152** | +0,028 [+0,024, +0,033] |
+| HSTU | 0,170 | 0,155 | +0,031 [+0,026, +0,035] |
+| Item-KNN | — | 0,124 | — |
+
+Sinir ağı KNN'i yaklaşık %23 geçti. Seçim doğrulamaya göre yapıldı (HSTU testte biraz daha iyi olsa da).
 
 ## Neden ana model KNN?
 
-Sinir ağı biraz daha iyi sıralasa bile:
+Sinir ağı yaklaşık %23 daha iyi sıralasa da:
 1. Ödevin konusu KNN ve benzerlik analizi.
 2. KNN önerisini açıklayabiliyor.
 3. KNN, içerikle birleşip hiç puanı olmayan yeni filmleri önerebiliyor. Sinir ağı yalnızca eğitimde gördüğü

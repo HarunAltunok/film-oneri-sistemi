@@ -133,12 +133,14 @@ etiketlerle bu sayı 0,112 olurdu; yani tahminle onun yaklaşık üçte ikisine 
 | | Test NDCG@10 |
 |---|---|
 | KNN | 0,124 |
-| SASRec (Transformer) | [DOLDURULACAK] |
-| HSTU (Meta, 2024) | [DOLDURULACAK] |
+| SASRec (Transformer sinir ağı) | 0,152 (+%23) |
 
-**Konuşmacı notu:** "Merak ettik: modern sinir ağları ne kadar ileri gidebilir? İki sıralı Transformer modelini
-aynı veri ve aynı kurallarla eğittik. [Sonuca göre: 'X daha iyi sıralıyor, ama KNN önerisini açıklayabiliyor,
-yeni filmlere genişleyebiliyor ve tek tıkla anında hesaplanıyor. Ürün için KNN'yi seçtik.']"
+*Dipnot (küçük yazı): Meta'nın 2024 modeli HSTU da aynı sonucu verdi (0,155).*
+
+**Konuşmacı notu:** "Merak ettik: modern sinir ağları ne kadar ileri gidebilir? Transformer tabanlı bir sinir
+ağını aynı veri ve aynı kurallarla eğittik. Sinir ağı yaklaşık %23 daha iyi sıralıyor ve fark istatistiksel olarak
+anlamlı. Ama KNN önerisini açıklayabiliyor ('Up'ı sevdiğin için'), yeni filmlere genişleyebiliyor ve ekran kartı
+olmadan anında hesaplanıyor. Sinir ağının eğitimi ekran kartında saatler sürdü. Ürün için KNN'yi seçtik."
 
 ### Slayt 11: Canlı demo (2:00)
 

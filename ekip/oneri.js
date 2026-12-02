@@ -25,9 +25,11 @@ class OneriMotoru {
   film(id) { return this.filmler[id]; }
 
   ara(sorgu, limit = 10) {
-    const q = sorgu.trim().toLocaleLowerCase("tr");
+    // Noktalama ve fazla bosluk yok sayilir: "avengers endgame" -> "Avengers: Endgame" bulunur
+    const sade = s => s.toLocaleLowerCase("tr").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const q = sade(sorgu);
     return this.filmler
-      .filter(f => (f.baslik + " | " + f.baslik_en).toLocaleLowerCase("tr").includes(q))
+      .filter(f => sade(f.baslik + " | " + f.baslik_en).includes(q))
       .sort((a, b) => a.populerlik_sirasi - b.populerlik_sirasi)
       .slice(0, limit);
   }

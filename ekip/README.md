@@ -38,7 +38,6 @@ Bu klasör, projeyi sunacak ve tanıtacak ekip için hazırlandı. Kod bilmeden 
 
 ## Henüz bekleyenler
 
-- **Sinir ağı sonuçları:** Ahmet'in eğitimi bitince `sayilar.md`, `sunum_icerigi.md` (slayt 10) ve
-  `rapor_taslagi.md` dosyalarındaki `[DOLDURULACAK]` yerleri doldurulacak.
+- ~~Sinir ağı sonuçları~~: geldi (2026-12-01), `sayilar.md` bölüm 5, slayt 10 ve rapor dolduruldu.
 - **Sadeleştirme:** Harun kodu öğrenirken bazı parçaları sadeleştirecek. Bazı sayılar çok az değişebilir
   (ör. yeni film rafı 0,070'ten 0,067'ye). Değişen sayılar yalnızca `sayilar.md` dosyasında güncellenir.

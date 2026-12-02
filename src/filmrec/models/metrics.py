@@ -1,4 +1,4 @@
-"""Degerlendirme metrikleri: ilk-K oneri kalitesi, kapsama/yenilik ve eslesik bootstrap."""
+"""Degerlendirme metrikleri: ilk-K oneri kalitesi, kapsama, populer film payi ve eslesik bootstrap."""
 from __future__ import annotations
 
 import numpy as np
@@ -40,11 +40,11 @@ def evaluate_ranking(model, R_train: sp.csr_matrix, test: pd.DataFrame, users: n
     rel_sets = rel.groupby("user")["item"].apply(set)
     users = np.array([u for u in np.sort(users) if u in rel_sets.index])
     n_items = R_train.shape[1]
-    pop = np.asarray((R_train != 0).sum(axis=0)).ravel() + 1
+    pop = np.asarray((R_train != 0).sum(axis=0)).ravel()
     head = pop >= np.quantile(pop, 0.8)
     disc = _dcg_discount(k)
 
-    P, Rc, N, H, NOV, HEAD = [], [], [], [], [], []
+    P, Rc, N, H, HEAD = [], [], [], [], []
     rec_items: set[int] = set()
     for s in range(0, len(users), batch):
         ub = users[s:s + batch]
@@ -57,12 +57,11 @@ def evaluate_ranking(model, R_train: sp.csr_matrix, test: pd.DataFrame, users: n
             Rc.append(hit.sum() / len(relevant))
             N.append(float((hit * disc).sum() / idcg))
             H.append(float(hit.any()))
-            NOV.append(float(np.mean(-np.log2(pop[r] / R_train.shape[0]))))
             HEAD.append(float(head[r].mean()))
             rec_items.update(r.tolist())
     return {
         f"ndcg@{k}": float(np.mean(N)), f"precision@{k}": float(np.mean(P)), f"recall@{k}": float(np.mean(Rc)),
-        f"hit@{k}": float(np.mean(H)), "coverage": len(rec_items) / n_items, "novelty": float(np.mean(NOV)),
+        f"hit@{k}": float(np.mean(H)), "coverage": len(rec_items) / n_items,
         "head_share": float(np.mean(HEAD)), "n_users": int(len(users)),
         "per_user": pd.Series(N, index=users, name="ndcg"),
     }

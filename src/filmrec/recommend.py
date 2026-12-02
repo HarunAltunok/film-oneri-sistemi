@@ -13,6 +13,7 @@ Komut satiri:  python -m filmrec.recommend --like "Matrix" --like "Inception" --
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -38,16 +39,23 @@ class Recommender:
 
     # ---------------------------------------------------------------- arama
     def search(self, query: str, limit: int = 10) -> list[int]:
-        q = query.strip().lower()
+        # Noktalama ve fazla bosluk yok sayilir: "avengers endgame" -> "Avengers: Endgame" bulunur
+        # ("İ".lower() Python'da "i" + ayri bir nokta isareti (U+0307) olur; o nokta silinir ki "İçin" -> "için")
+        sade = lambda s: " ".join(re.sub(r"[^\w]+", " ", s.lower().replace("̇", "")).split())  # noqa: E731
+        q = sade(query)
         it = self.items
-        hay = (it["title"].fillna("") + " | " + it["title_tr"].fillna("") + " | " + it["alt_title"].fillna(""))
-        hit = it[hay.str.lower().str.contains(q, regex=False)]
+        # Dort adin hepsinde ara: MovieLens adi, TMDB Ingilizce adi ("Endgame" burada), Turkce ad, alternatif ad
+        hay = (it["title"].fillna("") + " | " + it["title_en"].fillna("") + " | " + it["title_tr"].fillna("")
+               + " | " + it["alt_title"].fillna(""))
+        hit = it[hay.map(sade).str.contains(q, regex=False)]
         return hit.sort_values("pop_rank")["item"].head(limit).tolist()
 
     def info(self, item: int) -> dict:
         r = self.items.loc[item]
-        return {"item": int(item), "title": r["title_tr"] if isinstance(r.get("title_tr"), str) else r["title"],
-                "title_en": r["title"], "year": None if pd.isna(r["year"]) else int(r["year"]),
+        # Ekranda gosterilecek ad: Turkce ad -> yoksa TMDB Ingilizce adi -> yoksa MovieLens adi
+        en = r["title_en"] if isinstance(r.get("title_en"), str) else r["title"]
+        return {"item": int(item), "title": r["title_tr"] if isinstance(r.get("title_tr"), str) else en,
+                "title_en": en, "year": None if pd.isna(r["year"]) else int(r["year"]),
                 "genres": list(r["genres"]), "tags": self._tags(item)[:5],
                 "poster_path": r.get("poster_path"), "n_ratings": int(r["n_ratings"]),
                 "is_new": r.get("source") == "tmdb_new"}

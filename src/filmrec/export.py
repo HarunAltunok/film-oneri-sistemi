@@ -25,7 +25,9 @@ from filmrec.models.similarity import compute_components
 
 log = get_logger("export")
 
-ITEM_COLS = ["item", "movieId", "tmdb_id", "imdb_id", "title", "title_tr", "alt_title", "year", "genres",
+# title: MovieLens adi | title_en: TMDB'deki guncel Ingilizce ad (752 filmde farkli; or. MovieLens'te Endgame
+# "Avengers: Infinity War - Part II" diye kayitli) | title_tr: Turkce ad (TMDB'de ayrica girilmisse)
+ITEM_COLS = ["item", "movieId", "tmdb_id", "imdb_id", "title", "title_en", "title_tr", "alt_title", "year", "genres",
              "genome_tags", "overview_tr", "overview_en", "tagline_tr", "directors", "cast", "runtime",
              "poster_path", "backdrop_path", "trailer_key", "certification_tr", "providers_tr", "source",
              "has_genome", "has_tmdb", "vote_count", "vote_average"]

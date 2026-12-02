@@ -1,8 +1,7 @@
 # Rapor taslağı (en fazla 2 sayfa)
 
 > **Biçim (yönerge):** A4, 11 punto, 1,15 satır aralığı, en fazla 2 sayfa, PDF.
-> Word'e ya da Google Docs'a aktarıp biçimlendirin. `[DOLDURULACAK]` yerleri sinir ağı sonuçları gelince
-> doldurulacak. Metin yaklaşık 2 sayfaya göre yazıldı; tablo eklerseniz "Sınırlılıklar" bölümünü kısaltın.
+> Word'e ya da Google Docs'a aktarıp biçimlendirin. Metin yaklaşık 2 sayfaya göre yazıldı; tablo eklerseniz "Sınırlılıklar" bölümünü kısaltın.
 
 ---
 
@@ -66,8 +65,8 @@ Modeller arasındaki farkları, kullanıcılar üzerinde 1.000 tekrarlı eşleş
 | User-KNN | 0,126 | %48,1 | %5,4 |
 | Item-KNN | 0,124 | %47,1 | %17,8 |
 | **Hibrit item-KNN (önerilen)** | **0,124** | **%47,1** | **%18,7** |
-| SASRec (sinir ağı, deney) | [DOLDURULACAK] | | |
-| HSTU (sinir ağı, deney) | [DOLDURULACAK] | | |
+| SASRec (sinir ağı, deney) | 0,152 | %55,0 | %45,0 |
+| HSTU (sinir ağı, deney) | 0,155 | %56,1 | %41,1 |
 
 Item-KNN, popülerlik taban çizgisini %70 geçti (fark +0,051, %95 GA [+0,048, +0,055]). User-KNN ile farkı
 anlamlı değildi. Item-KNN'yi tercih ettik, çünkü üç kat daha geniş katalog kapsıyor, komşuları önceden
@@ -81,7 +80,12 @@ filmlerdedir.
 
 **Sinir ağı karşılaştırması:** Aynı bölme ve aynı ölçümle iki sıralı Transformer modeli eğittik: SASRec
 (Kang ve McAuley, 2018; tam cross-entropy ile, Klenitskiy ve Vasilev, 2023) ve HSTU (Zhai ve ark., 2024).
-[DOLDURULACAK: sonuç ve yorum.]
+Doğrulamaya göre seçilen SASRec, testte NDCG@10 = 0,152'ye ulaştı ve Item-KNN'yi anlamlı biçimde geçti (fark
++0,028, %95 GA [+0,024, +0,033]; yaklaşık %23). HSTU benzer sonuç verdi (0,155). Sinir ağları kullanıcının
+izleme sırasını kullanıyor ve 2,5 kat daha geniş katalog kapsıyor. Buna karşın ürün modeli olarak KNN'yi
+koruduk: önerisini açıklayabiliyor, içerikle birleşerek hiç puanı olmayan yeni filmleri önerebiliyor ve
+ekran kartı gerektirmeden anında çalışıyor. Sinir ağını doğruluğun ulaşılabilir sınırını gösteren bir deney
+olarak değerlendiriyoruz.
 
 ### 5. Sınırlılıklar
 
