@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ne İzlesem? · KNN Film Öneri Sistemi</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- MARVEL TARZI 3D ARKA PLAN + KALICI SAHNE TONU -->
+  <div class="cinema-stage" id="cinemaStage" aria-hidden="true">
+    <div class="tone-backdrop" id="toneA"></div>
+    <div class="tone-backdrop" id="toneB"></div>
+    <div class="marvel-stage" id="marvelStage">
+      <div class="marvel-layers" id="marvelLayers"></div>
+    </div>
+    <div class="cinema-vignette"></div>
+  </div>
+  <!-- 1. GİRİŞ EKRANI -->
+  <section id="view-login" class="view hidden">
+    <div class="login-layout">
+      <div class="login-hero">
+        <div id="collage-grid" class="collage-grid" aria-hidden="true"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="brand-pill">EBLG463 · Grup 9</div>
+          <h1>Ne izleyeceğini <span class="accent">25 milyon puan</span> söylüyor.</h1>
+          <p class="hero-desc">
+            MovieLens'in 25 milyon puanı ve 1.128 içerik etiketiyle, beğendiğin filmlere en çok
+            benzeyen filmleri bulan hibrit KNN öneri sistemi. 2020–2026 arası 1.357 yeni film dahil.
+          </p>
+
+          <div class="feature-grid">
+            <div class="feature-box">
+              <div class="feature-icon">◎</div>
+              <h3>Benzerlik analizi</h3>
+              <p>14.529 film, birbirine 50 en yakın komşusuyla bağlı</p>
+            </div>
+            <div class="feature-box">
+              <div class="feature-icon">✦</div>
+              <h3>Açıklanabilir öneri</h3>
+              <p>Her önerinin nedeni: hangi filmi sevdiğin için?</p>
+            </div>
+            <div class="feature-box">
+              <div class="feature-icon">⚡</div>
+              <h3>2026'ya güncel</h3>
+              <p>Hiç puanı olmayan yeni filmler bile içerikten öneriliyor</p>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button id="btn-open-pitch" class="btn btn-pitch">▶ Sunum modu (12 slayt)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card-wrap">
+        <div class="login-card">
+          <h2>Giriş yap</h2>
+          <p class="muted">Hazır bir demo profiliyle girin veya kendi zevkinizi oluşturun.</p>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="demo">Demo profil</button>
+            <button class="tab-btn" data-tab="new">Yeni kullanıcı</button>
+          </div>
+
+          <div id="tab-demo" class="tab-panel">
+            <div id="demo-profiles-list" class="profile-cards">
+              <div class="loading-inline">Profiller yükleniyor...</div>
+            </div>
+          </div>
+
+          <div id="tab-new" class="tab-panel hidden">
+            <div class="new-user-box">
+              <label class="field-label" for="input-username">Adınız (isteğe bağlı)</label>
+              <input id="input-username" class="text-input" type="text" placeholder="Örn. Yusuf" />
+              <p class="muted small">
+                Hesap veya şifre gerekmez. Bir sonraki ekranda beğendiğiniz en az 5 filmi seçip
+                kişisel raflarınızı anında oluşturabilirsiniz.
+              </p>
+              <button id="btn-start-onboarding" class="btn btn-primary full-width">
+                Beğendiğin 5 filmi seç →
+              </button>
+            </div>
+          </div>
+
+          <div class="login-footer">
+            <div>Bu bir ders projesidir. EBLG463, Grup 9.</div>
+            <div class="tmdb-mini">This product uses the TMDB API but is not endorsed or certified by TMDB.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. SUNUM MODU (TAM EKRAN SLAYT) -->
+  <section id="view-pitch" class="view hidden">
+    <div class="pitch-shell">
+      <header class="pitch-header">
+        <div class="pitch-brand">Ne İzlesem? · Sunum Modu</div>
+        <div class="pitch-controls-top">
+          <button id="btn-toggle-notes" class="btn btn-ghost small">Konuşmacı notu (N)</button>
+          <span id="pitch-counter" class="pitch-counter">01 / 12</span>
+          <button id="btn-exit-pitch" class="btn btn-ghost small">Çıkış (Esc)</button>
+        </div>
+      </header>
+
+      <main class="pitch-stage">
+        <button id="pitch-prev" class="pitch-arrow left" aria-label="Önceki slayt">‹</button>
+        <div id="pitch-slide" class="pitch-slide"></div>
+        <button id="pitch-next" class="pitch-arrow right" aria-label="Sonraki slayt">›</button>
+      </main>
+
+      <div id="pitch-notes" class="pitch-notes hidden"></div>
+
+      <footer class="pitch-footer">
+        <div id="pitch-dots" class="pitch-dots"></div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- 3. İLK KURULUM (YENİ KULLANICI - 5 FİLM SEÇ) -->
+  <section id="view-onboarding" class="view hidden">
+    <div class="onboarding-shell">
+      <header class="onboarding-header">
+        <div>
+          <span class="brand-pill">İlk Kurulum</span>
+          <h2>Beğendiğin en az 5 filmi seç</h2>
+          <p class="muted">Seçtiklerin 5 yıldız olarak kaydedilir; dilersen arama kutusundan başka filmler de ekleyebilirsin.</p>
+        </div>
+        <div class="onboarding-actions">
+          <span id="onboarding-count" class="count-badge">0 / 5 seçildi</span>
+          <button id="btn-onboarding-back" class="btn btn-ghost">Geri</button>
+          <button id="btn-onboarding-finish" class="btn btn-primary">Ana sayfaya geç →</button>
+        </div>
+      </header>
+
+      <div class="onboarding-search">
+        <input id="onboarding-search-input" class="text-input" type="search" placeholder="Film ara (Türkçe veya İngilizce, örn. Yüzüklerin, Matrix, Oyuncak)..." />
+      </div>
+
+      <div id="onboarding-grid" class="onboarding-grid"></div>
+    </div>
+  </section>
+
+  <!-- 4. ANA UYGULAMA KABUĞU -->
+  <div id="app-shell" class="hidden">
+    <header class="navbar">
+      <div class="nav-left">
+        <button id="nav-logo" class="logo-btn">🎬 Ne İzlesem?</button>
+        <nav class="nav-links">
+          <button class="nav-link active" data-page="home">Ana Sayfa</button>
+          <button class="nav-link" data-page="profile">Profilim <span id="nav-rating-count" class="mini-badge">0</span></button>
+          <button class="nav-link" data-page="how">Nasıl Çalışır?</button>
+        </nav>
+      </div>
+
+      <div class="nav-center">
+        <div class="search-box">
+          <input id="global-search" type="search" placeholder="Film ara (örn. Yüzüklerin, Kara Şövalye, Dune)..." autocomplete="off" />
+          <div id="search-dropdown" class="search-dropdown hidden"></div>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <span id="active-profile-chip" class="profile-chip">Misafir</span>
+        <button id="btn-nav-pitch" class="btn btn-ghost small">Sunum</button>
+        <button id="btn-logout" class="btn btn-ghost small">Profil Değiştir</button>
+      </div>
+    </header>
+
+    <!-- ANA SAYFA RAFLARI -->
+    <main id="page-home" class="app-page">
+      <div class="home-topbar">
+        <div>
+          <h2 id="home-greeting">Senin için seçtiklerimiz</h2>
+          <p id="home-subtitle" class="muted small">Her kartta öneri gerekçesi yer alır. Beğen veya Beğenme'ye tıkladığında liste anında güncellenir.</p>
+        </div>
+        <div id="compute-badge" class="compute-badge hidden"></div>
+      </div>
+
+      <section id="shelf-personal-wrap" class="shelf-section">
+        <div class="shelf-head">
+          <h3>Sana özel</h3>
+          <span class="muted small">Hibrit item-KNN · 50 komşu</span>
+        </div>
+        <div id="shelf-personal" class="shelf-row"></div>
+      </section>
+
+      <section id="shelf-new-wrap" class="shelf-section">
+        <div class="shelf-head">
+          <h3>Yeni çıkanlar 2020–2026 <span class="badge-new inline">YENİ</span></h3>
+          <span class="muted small">MovieLens puanı olmayan yeni filmler · TMDB etiket tahmini</span>
+        </div>
+        <div id="shelf-new" class="shelf-row"></div>
+      </section>
+
+      <section id="shelf-genre-wrap" class="shelf-section">
+        <div class="shelf-head wrap-head">
+          <h3>Türe göre öneriler</h3>
+          <div id="genre-chips" class="chip-row">
+            <button class="chip active" data-genre="Animation">Animasyon</button>
+            <button class="chip" data-genre="Sci-Fi">Bilim Kurgu</button>
+            <button class="chip" data-genre="Action">Aksiyon</button>
+            <button class="chip" data-genre="Horror">Korku</button>
+            <button class="chip" data-genre="Drama">Dram</button>
+            <button class="chip" data-genre="Comedy">Komedi</button>
+          </div>
+        </div>
+        <div id="shelf-genre" class="shelf-row"></div>
+      </section>
+
+      <section class="shelf-section">
+        <div class="shelf-head">
+          <h3>Herkesin sevdikleri</h3>
+          <span class="muted small">Katalogdaki en popüler filmler</span>
+        </div>
+        <div id="shelf-popular" class="shelf-row"></div>
+      </section>
+    </main>
+
+    <!-- PROFİLİM -->
+    <main id="page-profile" class="app-page hidden">
+      <div class="page-head">
+        <div>
+          <h2>Profilim</h2>
+          <p class="muted">Puanların tarayıcıda (localStorage) saklanır. Herhangi bir filmi kaldırdığında öneriler yeniden hesaplanır.</p>
+        </div>
+        <div class="profile-head-actions">
+          <button id="btn-go-onboarding" class="btn btn-primary small">+ Film Ekle</button>
+          <button id="btn-clear-ratings" class="btn btn-ghost small">Tümünü Temizle</button>
+        </div>
+      </div>
+
+      <div class="profile-columns">
+        <div>
+          <h3>👍 Beğendiklerim (5 puan)</h3>
+          <div id="profile-liked" class="rated-list"></div>
+        </div>
+        <div>
+          <h3>👎 Beğenmediklerim (1,5 puan)</h3>
+          <div id="profile-disliked" class="rated-list"></div>
+        </div>
+      </div>
+    </main>
+
+<!-- NASIL ÇALIŞIR -->
+    <main id="page-how" class="app-page hidden">
+      <div class="page-head">
+        <div>
+          <h2>Nasıl çalışır?</h2>
+          <p class="muted">Aşağıdaki arama kutusundan istediğin filmi seç; gerçek modelin 50 komşuluk grafında hangi filmleri neden önerdiğini canlı gör.</p>
+        </div>
+      </div>
+
+      <!-- ETKİLEŞİMLİ GERÇEK MODEL KOMŞULUK GRAFI -->
+      <section class="how-constellation-card">
+        <div class="how-const-top">
+          <div>
+            <span class="how-kicker">GERÇEK MODEL ÇIKTISI · KOMŞULUK GRAFI</span>
+            <div class="how-presets" id="how-presets">
+              <button type="button" class="how-preset-btn active" data-q="The Dark Knight" data-year="2008">Kara Şövalye</button>
+              <button type="button" class="how-preset-btn" data-q="Toy Story" data-year="1995">Toy Story</button>
+              <button type="button" class="how-preset-btn" data-q="Dune: Part Two" data-year="2024">Dune: Bölüm İki</button>
+            </div>
+          </div>
+
+          <div class="how-search-wrap">
+            <input
+              id="how-movie-search"
+              class="text-input"
+              type="search"
+              placeholder="İstediğin filmi ara (örn. Inception, Matrix, Şrek, Oppenheimer)..."
+              autocomplete="off"
+            />
+            <div id="how-search-dropdown" class="search-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <div class="how-const-body">
+          <div class="how-svg-panel">
+            <svg id="how-const-svg" viewBox="0 0 560 400" role="img" aria-label="Seçilen filmin modeldeki en yakın komşuları"></svg>
+            <div class="how-const-foot" id="how-const-foot">
+              <span>Graf yükleniyor...</span>
+              <span class="how-source-pill">models/neighbors.parquet</span>
+            </div>
+          </div>
+
+          <aside class="how-inspector" id="how-inspector">
+            <div class="muted small">Komşu ayrıntıları yükleniyor...</div>
+          </aside>
+        </div>
+      </section>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h3>Davranış benzerliği</h3>
+          <p>MovieLens 25M'deki 24,6 milyon filtrelenmiş puandan her kullanıcının ortalaması çıkarılır (adjusted kosinüs) ve filmler arası benzerlik hesaplanır.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h3>İçeriğe doğru büzülme</h3>
+          <p>Ortak izleyicisi az olan çiftlerde benzerlik sıfıra değil, 1.128 Tag Genome etiketine kayar. 2020–2026 yeni filmlerinin etiketleri TMDB metninden tahmin edilir.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h3>Anlık sıralama ve açıklama</h3>
+          <p>Her filmin 50 en yakın komşusu taranır. Beğendiğin komşular filmi yukarı iter, beğenmediklerin aşağı çeker; katkı payları "Neden önerildi?" kutusunda gösterilir.</p>
+        </div>
+      </div>
+
+      <div class="stats-banner">
+        <div class="stat-item">
+          <div class="stat-value">%70</div>
+          <div class="stat-label">Popülerliğe göre daha iyi NDCG@10 (0,124 vs 0,073)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">14.529</div>
+          <div class="stat-label">Toplam film (13.172 MovieLens + 1.357 yeni film)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">0,008 → 0,070</div>
+          <div class="stat-label">Hiç puanı olmayan yeni filmlerde raf NDCG@10 sıçraması</div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="tmdb-credit">
+        <svg width="48" height="20" viewBox="0 0 190 78" fill="none" aria-label="TMDB">
+          <rect width="190" height="78" rx="12" fill="#0d253f"/>
+          <text x="95" y="51" text-anchor="middle" fill="#01b4e4" font-family="sans-serif" font-weight="800" font-size="38">TMDB</text>
+        </svg>
+        <span>This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      </div>
+      <div class="muted small">EBLG463 · Grup 9 · MovieLens 25M + Tag Genome + TMDB</div>
+    </footer>
+  </div>
+
+  <!-- 5. FİLM DETAY MODALI -->
+  <div id="movie-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <button id="modal-close" class="modal-close" aria-label="Kapat">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <!-- SAĞ ALT SAHNE BİLGİ & DURDURMA ÇUBUĞU -->
+    <div class="scene-hud" id="sceneHud">
+      <span class="scene-dot"></span>
+      <span id="sceneHudText">Sahneler yükleniyor...</span>
+      <button type="button" id="scenePauseBtn" title="Duraklat / Devam et">⏸</button>
+    </div>
+  <script src="/app.js"></script>
+</body>
+</html>
