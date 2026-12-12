@@ -1,0 +1,12 @@
+{
+  "movies": 13172,
+  "training_rows": 142242,
+  "edges": 8824495,
+  "active_movies": 13162,
+  "dev_profiles": 8330,
+  "reserved_users": 10000,
+  "mapping": "dcdc62372f39487b14d7e41a77e6a46e56f339a0db9100b2df46c13fc78ce187",
+  "split": "cc8f342faaaca5acef1ce545acbbc17602daa2148b9a2aa3d06407860eacd4b1",
+  "graph": "142e5ed886b5950b918c8ce24d9156a67f7d7cf41402c2a1556cdf8d684f4c6f",
+  "validation": "08ac499041c391a815de38ea7418b08b054498f298fc65e5851c467e32d2a546"
+}

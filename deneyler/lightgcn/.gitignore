@@ -1,0 +1,4 @@
+/yerel/
+/sonuc/*
+!/sonuc/filmler.npz
+!/sonuc/rapor.json
