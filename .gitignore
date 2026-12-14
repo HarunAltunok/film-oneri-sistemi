@@ -38,3 +38,11 @@ __pycache__/
 
 # Claude Code proje notlari: yalnizca yerelde
 CLAUDE.md
+
+# Yerel film ve model verileri olan HTML çıktısı
+/site/Perde.html
+
+# Yerel yeniden üretim grafı ve çalıştırılabilir veri paketleri
+/model/
+/Perde.html
+/Perde-Sunum.html

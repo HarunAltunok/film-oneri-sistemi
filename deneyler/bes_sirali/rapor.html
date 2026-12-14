@@ -1,0 +1,68 @@
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Perde • Beş seçim, on öneri</title>
+<style>
+@@fonts@@
+*{box-sizing:border-box}body{background:#111314;color:#f7f2e8;font:16px/1.5 'DM Sans Variable',sans-serif;margin:auto;max-width:1140px;padding:0 clamp(18px,4vw,54px) 60px}
+:root{--accent:#ffce6f;--muted:#bfc0bb;--line:#383a3c}
+header,nav,.line,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{padding:20px 0;border-bottom:1px solid var(--line)}
+.logo{font:italic 38px 'Instrument Serif',serif}.tag,small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:650;color:var(--muted)}
+h1,h2,p{margin:0}h1{font-size:clamp(38px,5vw,66px);line-height:1.05;letter-spacing:-.05em;font-weight:500}em{font:italic 1.12em 'Instrument Serif',serif;color:var(--accent)}
+h2{font-size:24px;font-weight:550;letter-spacing:-.035em}p{color:var(--muted);max-width:78ch}section{padding:28px 0;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:32px;padding:42px 0}.hero p{margin-top:16px}
+.score{border-left:1px solid var(--line);padding-left:32px}.score strong{font-size:clamp(48px,5vw,70px);line-height:1.16;letter-spacing:-.06em;font-weight:470;color:var(--accent);display:block}
+button,select{background:#212325;color:#f7f2e8;border:1px solid #42474b;padding:9px 13px;border-radius:9px;font:inherit;font-size:14px;cursor:pointer}button[aria-pressed=true]{background:#f7f2e8;color:#111314}
+nav,nav div{flex-wrap:wrap}nav div{display:flex;gap:6px}nav{margin:18px 0 24px}
+.row{font-size:15px;display:grid;grid-template-columns:245px 1fr 83px;margin:10px 0;line-height:1.2}.bar{height:9px;background:#292c2e;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:#879b9c}
+.row b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.gold{color:var(--accent)}.gold i{background:var(--accent)}.ref i{background:#ded5c6}
+.note{font-size:14px;color:var(--muted);margin:16px 0 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}
+ol{list-style:decimal-leading-zero;padding-left:32px}li{padding:4px 0 4px 6px}li::marker{font-variant-numeric:tabular-nums;font-size:13px;color:#909594}
+summary{cursor:pointer;color:var(--accent);font-size:17px}details p{margin-top:14px}#insight{line-height:1.5;color:var(--muted);margin:12px 0}
+@media(max-width:720px){.hero{grid-template-columns:1fr;gap:18px;padding:25px 0}.score{border:0;padding:0}.row{font-size:14px;grid-template-columns:1fr 72px;gap:4px;margin:14px 0}.bar{grid-row:2;grid-column:1/3;height:6px}.pair{gap:10px;font-size:13px}.tag{font-size:10px}ol{padding-left:22px}li::marker{font-size:10px}button,select{font-size:13px}nav{gap:8px}.pair small{font-size:10px}}
+</style>
+<header><div class="logo">Perde</div><span class="tag">Model deneyi &nbsp; / &nbsp; 14 Aralık 2026</span></header>
+<section class="hero"><div><h1>Beş seçimden<br><em>on öneriye</em></h1><p>İzleyici beş film seçiyor. KNN, SASRec ve HSTU birlikte en fazla 70 aday buluyor. LambdaRank bu adayları sıralıyor ve son iki sırada eksik kalan seçimlere öncelik veriyoruz.</p></div>
+<div class="score" aria-live="polite"><small id="group"></small><strong id="lift"></strong><div id="caption"></div></div></section>
+<section><h2>Hangi model ne kazandırdı?</h2>
+<nav><div><button data-group="fresh" aria-pressed="true">Yeni grup</button><button data-group="bench" aria-pressed="false">Önceki grup</button></div>
+<select aria-label="Ölçüt" id="metric"><option value="hit@10">İsabet · Hit@10</option><option value="ndcg@10">Sıralama · NDCG@10</option><option value="recall@10">Hedef payı · Recall@10</option><option value="pool_hit">Aday havuzunda isabet</option><option value="all_five_knn">Beş seçimin katkısı</option></select></nav>
+<div id="chart"></div><p class="note" id="explanation"></p><p class="note">Altın çubuk geliştirme grubunda seçilen modeli, açık renk mevcut Perde’yi gösteriyor. Çubuklar sıfırdan başlıyor. Ek kontroller aşağıda.</p></section>
+<section><h2>20 ek film nereden gelmeli?</h2><p class="note">İlk 50 aday KNN’den geliyor. Ana deneyden sonra, kalan 20 adayı tek bir modelin getirdiği iki sürüm daha eğittik. Her sürüm yalnızca kullandığı ağların özelliklerini alıyor.</p><div id="single"></div><p class="note" id="insight"></p></section>
+<section><h2>Aynı beş seçimle iki liste</h2><p id="picks" class="note"></p><div class="pair"><div><small>Mevcut Perde</small><ol id="old"></ol></div><div><small class="gold">50 + 10 + 10</small><ol id="mix"></ol></div></div><p class="note">Altın renkli filmler yeni listeye girdi. Bu örnek sıralamanın nasıl değiştiğini gösteriyor.</p></section>
+<section><details><summary>Deney düzeni ve sınırlar</summary>
+<p>Her profilin en az dört puan verdiği son beş filmi aldık. Girdi olarak seçimin sırasını, kullanıcının kimliğini ya da eski puanlarını vermedik. Her ağın 120 olası dizilişteki ham skorlarını ortaladık. HSTU’da zaman farkını sıfır kabul ettik.</p>
+<p>9.519 geliştirme profilinde NDCG@10 ile 50 KNN, 10 SASRec ve 10 HSTU adaylı sürümü seçtik. 9.523 kişilik grup daha önceki sekiz değerlendirme grubunun dışında. 9.527 kişilik önceki grup aynı yöntemi kontrol ediyor.</p>
+<p>Her iki ağ da bu kişilerin eski puanlarıyla eğitildi. Yeni grubun hedeflerden önceki puanları KNN ve LightGCN grafına da girdi. Önceki grup bu grafın dışında. Testteki hedefler eğitimde kullanılmadı. Bu çalışma tamamen yeni kullanıcıların veya canlı oturumların performansını ölçmüyor.</p><p id="subset"></p></details></section>
+<script type="application/json" id="data">@@data@@</script>
+<script>
+const data=JSON.parse(document.getElementById('data').textContent), el=id=>document.getElementById(id);
+const fmt=(n,d=0)=>n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const labels={perde:"Perde · 50 KNN",sasrec:"Yalnız SASRec",hstu:"Yalnız HSTU",sas50:"50 KNN + SASRec skoru",hstu50:"50 KNN + HSTU skoru",both50:"50 KNN + iki ağın skorları",perde70:"Perde · 70 KNN",both70:"70 KNN + iki ağın skorları",mix70:"50 KNN + 10 SASRec + 10 HSTU"};
+const explanations={"hit@10":"Kişinin daha sonra en az dört puan verdiği bir filmi ilk onda bulan listelerin oranı.","ndcg@10":"Doğru filmlerin ilk sıralarda yer almasını ödüllendirir. Daha yüksek değer daha iyi.","recall@10":"Kişinin daha sonra yüksek puan verdiği filmlerden ilk ona girenlerin ortalama payı.",pool_hit:"En az bir hedefin aday havuzunda bulunma oranı. Tek ağların havuzu 50 film. Diğer havuzlar 50 veya 70 film.",all_five_knn:"Beş seçimin de en az bir öneriye pozitif KNN bağlantısı olduğu liste oranı. Ağların KNN dışı benzerliklerini ölçmez."};
+let group="fresh";
+function draw(){
+ const d=data[group],extra=data.exploration[group],m=el("metric").value;
+ const scalar=x=>m==="ndcg@10"?fmt(x,5):"%"+fmt(x*100,2);
+ const diff=d.vs_perde.mix70;
+ el("group").textContent=fmt(d.profiles)+" profil · ilk 10’da isabet";
+ el("lift").textContent="+"+fmt(diff.gained-diff.lost);
+ el("caption").textContent="net ek isabetli liste · "+scalarHit(d.stats.perde)+" → "+scalarHit(d.stats.mix70);
+ function scalarHit(s){return "%"+fmt(s["hit@10"]*100,2)}
+ const vals=Object.fromEntries(Object.entries(d.stats).map(([k,v])=>[k,v[m]]));
+ const alt={soloS:extra.sasrec.stats[m],soloH:extra.hstu.stats[m],mix70:vals.mix70};
+ const cap=Math.max(...Object.values(vals),...Object.values(alt))*1.03;
+ function rows(numbers,names){return Object.keys(numbers).sort((a,b)=>numbers[b]-numbers[a]).map(k=>'<div class="row '+(k==="mix70"?"gold":k==="perde"?"ref":"")+'"><span>'+names[k]+'</span><div class="bar"><i style="width:'+numbers[k]/cap*100+'%"></i></div><b>'+scalar(numbers[k])+'</b></div>').join("")}
+ el("chart").innerHTML=rows(vals,labels);
+ el("single").innerHTML=rows(alt,{soloS:"20 SASRec",soloH:"20 HSTU",mix70:"10 SASRec + 10 HSTU"});
+ el("explanation").textContent=explanations[m];
+ const s=extra.sasrec.mix70_minus_single["hit@10"];
+ el("insight").textContent="Karma modelin 20 SASRec adaylı sürüme göre Hit@10 farkı "+fmt(s.diff*100,2)+" yüzde puan. %95 güven aralığı "+fmt(s.ci_low*100,2)+" ile "+fmt(s.ci_high*100,2)+" yüzde puan arasında.";
+ el("subset").textContent="Beş seçimin tamamını ağların eğitim döneminden sonra puanlayan "+fmt(d.five_after_fit)+" profilde ilk 10 isabeti "+scalarHit(d.after_fit.perde)+" → "+scalarHit(d.after_fit.mix70)+".";
+}
+el("metric").onchange=draw;
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{group=b.dataset.group; document.querySelectorAll("button").forEach(v=>v.setAttribute("aria-pressed",v===b));draw()});
+el("picks").textContent=data.example.picks.join("  ·  ");
+for (const [id,method] of [["old","perde"],["mix","mix70"]]) for(const film of data.example[method]){const li=document.createElement("li");li.textContent=film;if(!data.example.perde.includes(film))li.className="gold";el(id).appendChild(li)}
+draw();
+</script></html>

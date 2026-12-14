@@ -1,0 +1,403 @@
+{
+  "seed": 2026,
+  "hybrid": {
+    "k": 50,
+    "shrink": 100,
+    "gamma": 0.25
+  },
+  "training": {
+    "n_users": 142242,
+    "n_ratings": 17334573
+  },
+  "pool": 20,
+  "alpha": 0.65,
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "cache": "f2f008b39385acb479b4bb30289c5ee4cb042d9f114cfbbde5e9a5e4c07d26a7.npy",
+  "n_items": 13172,
+  "missing": 133,
+  "development": {
+    "n_users": 9530,
+    "reachable_at_20": 4754,
+    "results": {
+      "hibrit": {
+        "ndcg@10": 0.07405188740684591,
+        "hit@10": 0.359601259181532,
+        "recall@10": 0.06806720654291824,
+        "all_five": 0.25750262329485835,
+        "changed_vs_tekil": 1.4760755508919203,
+        "hit_count": 3427
+      },
+      "tekil": {
+        "ndcg@10": 0.07482610093211363,
+        "hit@10": 0.36673662119622247,
+        "recall@10": 0.06921124154900335,
+        "all_five": 0.3974816369359916,
+        "changed_vs_tekil": 0.0,
+        "hit_count": 3495
+      },
+      "minilm_0.1": {
+        "ndcg@10": 0.07485623133956758,
+        "hit@10": 0.3672612801678909,
+        "recall@10": 0.06919189674827952,
+        "all_five": 0.3974816369359916,
+        "changed_vs_tekil": 0.15110178384050368,
+        "hit_count": 3500
+      },
+      "minilm_0.3": {
+        "ndcg@10": 0.07479569906540716,
+        "hit@10": 0.3660020986358867,
+        "recall@10": 0.06898945444633432,
+        "all_five": 0.39716684155299053,
+        "changed_vs_tekil": 0.40136411332633787,
+        "hit_count": 3488
+      },
+      "minilm_1.0": {
+        "ndcg@10": 0.07425158318026352,
+        "hit@10": 0.365897166841553,
+        "recall@10": 0.06856303011706118,
+        "all_five": 0.39548793284365164,
+        "changed_vs_tekil": 1.0391395592864638,
+        "hit_count": 3487
+      },
+      "minilm_3.0": {
+        "ndcg@10": 0.07299816728042212,
+        "hit@10": 0.3604407135362015,
+        "recall@10": 0.06691122890538881,
+        "all_five": 0.3889821615949633,
+        "changed_vs_tekil": 1.9326337880377755,
+        "hit_count": 3435
+      },
+      "tfidf_0.1": {
+        "ndcg@10": 0.07482214447310233,
+        "hit@10": 0.3670514165792235,
+        "recall@10": 0.06920838743620492,
+        "all_five": 0.3974816369359916,
+        "changed_vs_tekil": 0.054669464847848896,
+        "hit_count": 3498
+      },
+      "tfidf_0.3": {
+        "ndcg@10": 0.07501823232435227,
+        "hit@10": 0.368205666316894,
+        "recall@10": 0.06954299893551706,
+        "all_five": 0.3974816369359916,
+        "changed_vs_tekil": 0.15267576075550893,
+        "hit_count": 3509
+      },
+      "tfidf_1.0": {
+        "ndcg@10": 0.07485657368689527,
+        "hit@10": 0.3670514165792235,
+        "recall@10": 0.0695390452377691,
+        "all_five": 0.3974816369359916,
+        "changed_vs_tekil": 0.4280167890870934,
+        "hit_count": 3498
+      },
+      "tfidf_3.0": {
+        "ndcg@10": 0.07441913133563591,
+        "hit@10": 0.36757607555089195,
+        "recall@10": 0.06936227811033183,
+        "all_five": 0.3955928646379853,
+        "changed_vs_tekil": 0.9993704092339979,
+        "hit_count": 3503
+      }
+    }
+  },
+  "chosen_positive_beta": {
+    "minilm": 0.1,
+    "tfidf": 0.3
+  },
+  "confirmation": {
+    "n_users": 9519,
+    "reachable_at_20": 4816,
+    "results": {
+      "hibrit": {
+        "ndcg@10": 0.07423092508090003,
+        "hit@10": 0.36516440802605316,
+        "recall@10": 0.06689944700364354,
+        "all_five": 0.24845046748608046,
+        "changed_vs_tekil": 1.4599222607416746,
+        "hit_count": 3476
+      },
+      "tekil": {
+        "ndcg@10": 0.0755219277796509,
+        "hit@10": 0.3743040235318836,
+        "recall@10": 0.06933892980005403,
+        "all_five": 0.38827607942010717,
+        "changed_vs_tekil": 0.0,
+        "hit_count": 3563
+      },
+      "minilm": {
+        "ndcg@10": 0.0754805828980361,
+        "hit@10": 0.3756697132051686,
+        "recall@10": 0.0693504712106247,
+        "all_five": 0.38806597331652487,
+        "changed_vs_tekil": 0.15159155373463598,
+        "hit_count": 3576
+      },
+      "tfidf": {
+        "ndcg@10": 0.0755337236048481,
+        "hit@10": 0.3756697132051686,
+        "recall@10": 0.06928554767019098,
+        "all_five": 0.388171026368316,
+        "changed_vs_tekil": 0.1452883706271667,
+        "hit_count": 3576
+      }
+    },
+    "minilm_minus_tekil": {
+      "gained": 35,
+      "lost": 22,
+      "ndcg@10": {
+        "diff": -4.134488161482472e-05,
+        "ci_low": -0.0002502261289135228,
+        "ci_high": 0.00016134979915522407,
+        "significant": false,
+        "n_users": 9519
+      },
+      "hit@10": {
+        "diff": 0.001365689673285009,
+        "ci_low": -2.6263262947787143e-06,
+        "ci_high": 0.002941485450152327,
+        "significant": false,
+        "n_users": 9519
+      },
+      "recall@10": {
+        "diff": 1.1541410570677579e-05,
+        "ci_low": -0.00033791818850238784,
+        "ci_high": 0.0003588880690216359,
+        "significant": false,
+        "n_users": 9519
+      },
+      "all_five": {
+        "diff": -0.00021010610358230907,
+        "ci_low": -0.0007353713625380818,
+        "ci_high": 0.0003151591553734636,
+        "significant": false,
+        "n_users": 9519
+      }
+    },
+    "minilm_minus_tfidf": {
+      "gained": 21,
+      "lost": 21,
+      "ndcg@10": {
+        "diff": -5.314070681203247e-05,
+        "ci_low": -0.0002638583077092527,
+        "ci_high": 0.0001647133612375538,
+        "significant": false,
+        "n_users": 9519
+      },
+      "hit@10": {
+        "diff": 0.0,
+        "ci_low": -0.001365689673285009,
+        "ci_high": 0.001365689673285009,
+        "significant": false,
+        "n_users": 9519
+      },
+      "recall@10": {
+        "diff": 6.492354043372903e-05,
+        "ci_low": -0.0002530459935295842,
+        "ci_high": 0.0003985562890329388,
+        "significant": false,
+        "n_users": 9519
+      },
+      "all_five": {
+        "diff": -0.00010505305179115453,
+        "ci_low": -0.0007353713625380818,
+        "ci_high": 0.00042021220716461814,
+        "significant": false,
+        "n_users": 9519
+      }
+    },
+    "tfidf_minus_tekil": {
+      "gained": 34,
+      "lost": 21,
+      "ndcg@10": {
+        "diff": 1.1795825197207705e-05,
+        "ci_low": -0.0001956388036565539,
+        "ci_high": 0.00024545665451306534,
+        "significant": false,
+        "n_users": 9519
+      },
+      "hit@10": {
+        "diff": 0.001365689673285009,
+        "ci_low": -0.00010505305179115453,
+        "ci_high": 0.002941485450152327,
+        "significant": false,
+        "n_users": 9519
+      },
+      "recall@10": {
+        "diff": -5.338212986305148e-05,
+        "ci_low": -0.00039442931057574157,
+        "ci_high": 0.0003189459468547238,
+        "significant": false,
+        "n_users": 9519
+      },
+      "all_five": {
+        "diff": -0.00010505305179115453,
+        "ci_low": -0.0005252652589557726,
+        "ci_high": 0.0003151591553734636,
+        "significant": false,
+        "n_users": 9519
+      }
+    },
+    "tekil_minus_hibrit": {
+      "gained": 335,
+      "lost": 248,
+      "ndcg@10": {
+        "diff": 0.00129100269875089,
+        "ci_low": 0.0005200502515880378,
+        "ci_high": 0.0020371608614157943,
+        "significant": true,
+        "n_users": 9519
+      },
+      "hit@10": {
+        "diff": 0.009139615505830444,
+        "ci_low": 0.004304548797142557,
+        "ci_high": 0.014394894421682947,
+        "significant": true,
+        "n_users": 9519
+      },
+      "recall@10": {
+        "diff": 0.002439482796410465,
+        "ci_low": 0.001184497372586533,
+        "ci_high": 0.0037299251813076965,
+        "significant": true,
+        "n_users": 9519
+      },
+      "all_five": {
+        "diff": 0.13982561193402668,
+        "ci_low": 0.13278705746401934,
+        "ci_high": 0.14728437861119867,
+        "significant": true,
+        "n_users": 9519
+      }
+    }
+  },
+  "all_past_hidden": {
+    "n_users": 9519,
+    "reachable_at_20": 5426,
+    "results": {
+      "hibrit": {
+        "ndcg@10": 0.10586531729326112,
+        "hit@10": 0.4438491438176279,
+        "recall@10": 0.08533413516811625,
+        "all_five": 0.24981615715936548,
+        "changed_vs_tekil": 1.4861855236894632,
+        "hit_count": 4225
+      },
+      "tekil": {
+        "ndcg@10": 0.10786096980165946,
+        "hit@10": 0.45761109360226915,
+        "recall@10": 0.08867608019212156,
+        "all_five": 0.3933186259060826,
+        "changed_vs_tekil": 0.0,
+        "hit_count": 4356
+      },
+      "minilm": {
+        "ndcg@10": 0.10767099254023384,
+        "hit@10": 0.4572959344468957,
+        "recall@10": 0.0885305196400579,
+        "all_five": 0.3932135728542914,
+        "changed_vs_tekil": 0.1589452673600168,
+        "hit_count": 4353
+      },
+      "tfidf": {
+        "ndcg@10": 0.10767719770427484,
+        "hit@10": 0.45719088139510455,
+        "recall@10": 0.08850519941070374,
+        "all_five": 0.3932135728542914,
+        "changed_vs_tekil": 0.14707427250761634,
+        "hit_count": 4352
+      }
+    },
+    "minilm_minus_tekil": {
+      "gained": 25,
+      "lost": 28,
+      "ndcg@10": {
+        "diff": -0.00018997726142563125,
+        "ci_low": -0.0003984323504643427,
+        "ci_high": 3.145572538805351e-05,
+        "significant": false,
+        "n_users": 9519
+      },
+      "hit@10": {
+        "diff": -0.0003151591553734636,
+        "ci_low": -0.0017859018804496272,
+        "ci_high": 0.0012606366214938543,
+        "significant": false,
+        "n_users": 9519
+      },
+      "recall@10": {
+        "diff": -0.0001455605520636503,
+        "ci_low": -0.00045119735753651653,
+        "ci_high": 0.00017436633866519177,
+        "significant": false,
+        "n_users": 9519
+      },
+      "all_five": {
+        "diff": -0.00010505305179115453,
+        "ci_low": -0.0005252652589557726,
+        "ci_high": 0.0003151591553734636,
+        "significant": false,
+        "n_users": 9519
+      }
+    }
+  },
+  "example": {
+    "picks": [
+      "Ratatouille",
+      "WALL·E",
+      "Shutter Island",
+      "Inception",
+      "Interstellar"
+    ],
+    "lists": {
+      "hibrit": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Dark Knight Rises",
+        "The Departed",
+        "Moon",
+        "Django Unchained",
+        "The Martian",
+        "Inglourious Basterds",
+        "V for Vendetta"
+      ],
+      "tekil": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Dark Knight Rises",
+        "The Departed",
+        "Toy Story 3",
+        "Moon",
+        "Django Unchained",
+        "How to Train Your Dragon",
+        "The Martian"
+      ],
+      "minilm": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Dark Knight Rises",
+        "The Departed",
+        "Toy Story 3",
+        "Moon",
+        "Django Unchained",
+        "The Martian",
+        "How to Train Your Dragon"
+      ],
+      "tfidf": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Dark Knight Rises",
+        "The Departed",
+        "Toy Story 3",
+        "Moon",
+        "Django Unchained",
+        "The Martian",
+        "How to Train Your Dragon"
+      ]
+    }
+  }
+}

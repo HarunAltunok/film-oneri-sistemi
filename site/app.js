@@ -807,7 +807,7 @@ function renderSlide() {
 }
 
 function openPitch() {
-  window.location.href = "/sunum.html";
+  window.location.href = "sunum.html";
 }
 
 /* ==================== ARAMA ==================== */

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#0b0c10">
+<title>Perde | Film keşfet</title>
+<style>@@fonts.css@@
+@@style.css@@</style></head>
+<body>
+<svg style="position:absolute;display:none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M5.5 5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16L12 17l-6.5 4Z"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h2c5 0 8 12 12 12h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-8q1-1 3-1h3m-3-3 3 3-3 3"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></symbol>
+</svg>
+<div id="scene" aria-hidden="true"></div>
+<header class="wrap">
+<button data-action="home" class="logo" aria-label="Perde ana sayfa">
+<svg width="39" height="36" viewBox="0 0 42 36" fill="currentColor" aria-hidden="true"><path d="M0 34V10l6-3v24zm9-4V6l6-3v24zm9-4V2l6-2v23zm9-5V1l15 10z"/></svg>perde</button>
+<nav><button id="example" hidden>Örneği yükle</button><button data-action="how" class="how" aria-label="Nasıl çalışır?"><svg class="ic"><use href="#info"/></svg><span>Nasıl çalışır?</span></button>
+<button data-action="library" class="lib"><svg class="ic"><use href="#save"/></svg>Listem <b id="nSaved">0</b></button></nav>
+</header>
+<main id="main">
+<section class="wrap intro" id="intro">
+<div class="copy"><h1>Sevdiğin <em>5 filmi</em> seç.</h1>
+<p>Seçimlerinden yola çıkıp sana 10 film önerelim.</p>
+<div class="find"><svg class="ic"><use href="#search"/></svg><input type="text" id="q" maxlength="120" autocomplete="off" placeholder="Film veya yönetmen ara" aria-label="Film veya yönetmen ara"><button aria-label="Aramayı temizle" data-action="clear" hidden><svg class="ic"><use href="#x"/></svg></button><kbd>/</kbd></div></div>
+<div class="credit"><button id="sceneTitle" data-action="scene"></button><div class="controls"><button data-action="prev" aria-label="Önceki sahne"><svg class="ic"><use href="#left"/></svg></button><button data-action="next" aria-label="Sonraki sahne"><svg class="ic"><use href="#right"/></svg></button></div></div>
+</section>
+<section id="browse" class="wrap">
+<div id="tools"><div id="genres"></div><button data-action="allgenres" class="round genre-picker" title="Tüm türler" aria-label="Tüm türler"><svg class="ic" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button><button class="shuffle" aria-label="Karıştır" data-action="shuffle"><svg class="ic"><use href="#shuffle"/></svg>Karıştır</button></div>
+<div id="summary" hidden></div>
+<div id="movies" class="grid"><div class="empty" role="status">Filmler hazırlanıyor…</div></div>
+<button class="more" data-action="more" hidden>Daha fazla göster</button>
+</section>
+<section id="results" tabindex="-1" hidden></section>
+</main>
+<footer class="wrap">Perde &nbsp; · &nbsp; MovieLens 25M &nbsp; / &nbsp; TMDB <button data-action="how">Veri ve yöntem</button></footer>
+<div id="dock"><div id="selectionLine"></div><div class="wrap dock-inner"><div id="counter"></div><div id="slots"></div><button class="cta" id="discover" data-action="results" disabled>Önerilerimi gör <svg class="ic"><use href="#next"/></svg></button></div></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="modal" aria-labelledby="dialog-heading"></dialog>
+<script type="application/json" id="payload">@@data@@</script>
+<script>@@sasrec.js@@</script>
+<script>@@pilot.js@@</script>
+<script>@@rank.js@@</script>
+<script>@@perde.js@@</script></body></html>

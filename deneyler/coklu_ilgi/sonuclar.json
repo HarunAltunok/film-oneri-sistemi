@@ -1,0 +1,477 @@
+{
+  "seed": 463,
+  "hybrid": {
+    "k": 50,
+    "shrink": 100,
+    "gamma": 0.25
+  },
+  "n_items": 13172,
+  "pool": 20,
+  "merge_cos": 0.5,
+  "overlap_cos": 0.25,
+  "chosen_alpha": {
+    "genome": 0.65,
+    "tekil": 0.65
+  },
+  "development": {
+    "n_users": 9530,
+    "group_counts": {
+      "1": 168,
+      "2": 933,
+      "3": 2137,
+      "4": 3410,
+      "5": 2882
+    },
+    "results": {
+      "hibrit": {
+        "ndcg@10": 0.07424924747700266,
+        "hit@10": 0.3602308499475341,
+        "recall@10": 0.0682656527167735,
+        "all_five": 0.25372507869884575,
+        "all_groups_dominant": 0.1335781741867786,
+        "changed_items": 0.0,
+        "all_groups_multi_only": 0.11803033539841915
+      },
+      "ilk_20": {
+        "ndcg@10": 0.07448343707971507,
+        "hit@10": 0.36316894018887724,
+        "recall@10": 0.06854373082248658,
+        "all_five": 0.3756558237145855,
+        "all_groups_dominant": 0.16358866736621197,
+        "changed_items": 0.29653725078698845,
+        "all_groups_multi_only": 0.14857936338389233
+      },
+      "genome_0.15": {
+        "ndcg@10": 0.07479701552374261,
+        "hit@10": 0.36537250786988457,
+        "recall@10": 0.06885289939810993,
+        "all_five": 0.3268625393494229,
+        "all_groups_dominant": 0.18405036726128016,
+        "changed_items": 0.6248688352570829,
+        "all_groups_multi_only": 0.1694082461012604
+      },
+      "genome_0.35": {
+        "ndcg@10": 0.07490565859604058,
+        "hit@10": 0.36757607555089195,
+        "recall@10": 0.06881047300639644,
+        "all_five": 0.36243441762854145,
+        "all_groups_dominant": 0.2162644281217209,
+        "changed_items": 1.0708289611752362,
+        "all_groups_multi_only": 0.2022003845332194
+      },
+      "genome_0.65": {
+        "ndcg@10": 0.07501358176570222,
+        "hit@10": 0.3683105981112277,
+        "recall@10": 0.06931756501920312,
+        "all_five": 0.37681007345225603,
+        "all_groups_dominant": 0.23189926547743966,
+        "changed_items": 1.4077649527806926,
+        "all_groups_multi_only": 0.21811578722495192
+      },
+      "tekil_0.15": {
+        "ndcg@10": 0.07469022002373098,
+        "hit@10": 0.365897166841553,
+        "recall@10": 0.06861317370218739,
+        "all_five": 0.33326337880377754,
+        "all_groups_dominant": 0.1801678908709339,
+        "changed_items": 0.6645330535152151,
+        "all_groups_multi_only": 0.16545609912411877
+      },
+      "tekil_0.35": {
+        "ndcg@10": 0.07487163912308703,
+        "hit@10": 0.36684155299055615,
+        "recall@10": 0.0687828350435255,
+        "all_five": 0.37796432318992657,
+        "all_groups_dominant": 0.20912906610703044,
+        "changed_items": 1.1277019937040924,
+        "all_groups_multi_only": 0.19493697927793208
+      },
+      "tekil_0.65": {
+        "ndcg@10": 0.07493651723334935,
+        "hit@10": 0.36778593913955926,
+        "recall@10": 0.06920945900393514,
+        "all_five": 0.39601259181532006,
+        "all_groups_dominant": 0.22287513116474292,
+        "changed_items": 1.4865687303252886,
+        "all_groups_multi_only": 0.20892971587267678
+      }
+    }
+  },
+  "confirmation": {
+    "n_users": 9490,
+    "group_counts": {
+      "1": 186,
+      "2": 871,
+      "3": 2196,
+      "4": 3338,
+      "5": 2899
+    },
+    "results": {
+      "hibrit": {
+        "ndcg@10": 0.07631479667761548,
+        "hit@10": 0.3696522655426765,
+        "recall@10": 0.06839900060519498,
+        "all_five": 0.2476290832455216,
+        "all_groups_dominant": 0.12708113804004215,
+        "changed_items": 0.0,
+        "all_groups_multi_only": 0.10963026655202064
+      },
+      "ilk_20": {
+        "ndcg@10": 0.07668028103975967,
+        "hit@10": 0.3743940990516333,
+        "recall@10": 0.06917909830165354,
+        "all_five": 0.36269757639620653,
+        "all_groups_dominant": 0.15584826132771337,
+        "changed_items": 0.2899894625922023,
+        "all_groups_multi_only": 0.1389724849527085
+      },
+      "genome": {
+        "ndcg@10": 0.07708905598062354,
+        "hit@10": 0.37892518440463646,
+        "recall@10": 0.06962027839828744,
+        "all_five": 0.36153846153846153,
+        "all_groups_dominant": 0.21970495258166492,
+        "changed_items": 1.4105374077976818,
+        "all_groups_multi_only": 0.20410576096302666
+      },
+      "tekil": {
+        "ndcg@10": 0.0773758291004166,
+        "hit@10": 0.3826132771338251,
+        "recall@10": 0.07007847684810234,
+        "all_five": 0.3778714436248683,
+        "all_groups_dominant": 0.21401475237091674,
+        "changed_items": 1.4749209694415173,
+        "all_groups_multi_only": 0.19830180567497852
+      }
+    },
+    "paired_genome_minus": {
+      "hibrit": {
+        "ndcg@10": {
+          "diff": 0.000774259303008066,
+          "ci_low": 0.0001053525234875626,
+          "ci_high": 0.001482832591808771,
+          "significant": true,
+          "n_users": 9490
+        },
+        "hit@10": {
+          "diff": 0.009272918861959958,
+          "ci_low": 0.004423076923076923,
+          "ci_high": 0.01370126448893572,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_five": {
+          "diff": 0.11390937829293994,
+          "ci_low": 0.1076923076923077,
+          "ci_high": 0.1206585879873551,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_groups_dominant": {
+          "diff": 0.09262381454162276,
+          "ci_low": 0.08672023182297156,
+          "ci_high": 0.098840885142255,
+          "significant": true,
+          "n_users": 9490
+        }
+      },
+      "ilk_20": {
+        "ndcg@10": {
+          "diff": 0.000408774940863873,
+          "ci_low": -0.00020703968981960336,
+          "ci_high": 0.0010491051980319151,
+          "significant": false,
+          "n_users": 9490
+        },
+        "hit@10": {
+          "diff": 0.004531085353003161,
+          "ci_low": -0.00010537407797681771,
+          "ci_high": 0.008535300316122233,
+          "significant": false,
+          "n_users": 9490
+        },
+        "all_five": {
+          "diff": -0.0011591148577449948,
+          "ci_low": -0.004636459430979979,
+          "ci_high": 0.0025289778714436247,
+          "significant": false,
+          "n_users": 9490
+        },
+        "all_groups_dominant": {
+          "diff": 0.06385669125395153,
+          "ci_low": 0.05879873551106428,
+          "ci_high": 0.06870653319283455,
+          "significant": true,
+          "n_users": 9490
+        }
+      },
+      "tekil": {
+        "ndcg@10": {
+          "diff": -0.00028677311979305887,
+          "ci_low": -0.0007683971795754515,
+          "ci_high": 0.00017503243240900502,
+          "significant": false,
+          "n_users": 9490
+        },
+        "hit@10": {
+          "diff": -0.0036880927291886197,
+          "ci_low": -0.006746575342465754,
+          "ci_high": -0.0005268703898840885,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_five": {
+          "diff": -0.016332982086406742,
+          "ci_low": -0.019178082191780823,
+          "ci_high": -0.0136986301369863,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_groups_dominant": {
+          "diff": 0.005690200210748156,
+          "ci_low": 0.0036854583772391995,
+          "ci_high": 0.00779768177028451,
+          "significant": true,
+          "n_users": 9490
+        }
+      }
+    },
+    "paired_tekil_minus": {
+      "hibrit": {
+        "ndcg@10": {
+          "diff": 0.001061032422801125,
+          "ci_low": 0.0003541564347565492,
+          "ci_high": 0.0017915792139791462,
+          "significant": true,
+          "n_users": 9490
+        },
+        "hit@10": {
+          "diff": 0.012961011591148578,
+          "ci_low": 0.008008429926238146,
+          "ci_high": 0.017705479452054793,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_five": {
+          "diff": 0.1302423603793467,
+          "ci_low": 0.12360379346680717,
+          "ci_high": 0.13730242360379347,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_groups_dominant": {
+          "diff": 0.08693361433087461,
+          "ci_low": 0.08082191780821918,
+          "ci_high": 0.09325605900948367,
+          "significant": true,
+          "n_users": 9490
+        }
+      },
+      "ilk_20": {
+        "ndcg@10": {
+          "diff": 0.0006955480606569319,
+          "ci_low": 4.1033975105421225e-05,
+          "ci_high": 0.00140499598247916,
+          "significant": true,
+          "n_users": 9490
+        },
+        "hit@10": {
+          "diff": 0.00821917808219178,
+          "ci_low": 0.0037908324552160173,
+          "ci_high": 0.012436775553213908,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_five": {
+          "diff": 0.01517386722866175,
+          "ci_low": 0.012118018967334035,
+          "ci_high": 0.018229715489989463,
+          "significant": true,
+          "n_users": 9490
+        },
+        "all_groups_dominant": {
+          "diff": 0.05816649104320337,
+          "ci_low": 0.053108535300316125,
+          "ci_high": 0.06322708113804004,
+          "significant": true,
+          "n_users": 9490
+        }
+      }
+    }
+  },
+  "all_past_hidden": {
+    "n_users": 9490,
+    "group_counts": {
+      "1": 186,
+      "2": 871,
+      "3": 2196,
+      "4": 3338,
+      "5": 2899
+    },
+    "results": {
+      "hibrit": {
+        "ndcg@10": 0.1088210990699165,
+        "hit@10": 0.4506849315068493,
+        "recall@10": 0.08704323899864683,
+        "all_five": 0.25100105374077974,
+        "all_groups_dominant": 0.1362486828240253,
+        "changed_items": 0.0,
+        "all_groups_multi_only": 0.1189810834049871
+      },
+      "ilk_20": {
+        "ndcg@10": 0.10944822227470968,
+        "hit@10": 0.4575342465753425,
+        "recall@10": 0.0881174567832749,
+        "all_five": 0.3654373024236038,
+        "all_groups_dominant": 0.17060063224446786,
+        "changed_items": 0.2929399367755532,
+        "all_groups_multi_only": 0.15401977644024076
+      },
+      "genome": {
+        "ndcg@10": 0.1101894513078545,
+        "hit@10": 0.46259220231822973,
+        "recall@10": 0.08946767893103609,
+        "all_five": 0.3691253951527924,
+        "all_groups_dominant": 0.24141201264488935,
+        "changed_items": 1.4211801896733403,
+        "all_groups_multi_only": 0.22624677558039552
+      },
+      "tekil": {
+        "ndcg@10": 0.11085468959112595,
+        "hit@10": 0.46396206533192835,
+        "recall@10": 0.09050222176581363,
+        "all_five": 0.38651211801896734,
+        "all_groups_dominant": 0.23414120126448892,
+        "changed_items": 1.5020021074815595,
+        "all_groups_multi_only": 0.2188306104901118
+      }
+    }
+  },
+  "example": {
+    "films": [
+      "Ratatouille",
+      "WALL·E",
+      "Shutter Island",
+      "Inception",
+      "Interstellar"
+    ],
+    "cosine": [
+      [
+        1.0,
+        0.6594,
+        0.08418,
+        0.27133,
+        0.23584
+      ],
+      [
+        0.6594,
+        1.0,
+        0.17804,
+        0.48754,
+        0.65903
+      ],
+      [
+        0.08418,
+        0.17804,
+        1.0,
+        0.66332,
+        0.45188
+      ],
+      [
+        0.27133,
+        0.48754,
+        0.66332,
+        1.0,
+        0.78736
+      ],
+      [
+        0.23584,
+        0.65903,
+        0.45188,
+        0.78736,
+        1.0
+      ]
+    ],
+    "primary_group": [
+      1,
+      1,
+      2,
+      2,
+      2
+    ],
+    "membership": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.86795,
+        0.13205
+      ],
+      [
+        0.0,
+        1.0
+      ],
+      [
+        0.05515,
+        0.94485
+      ],
+      [
+        0.13584,
+        0.86416
+      ]
+    ],
+    "lists": {
+      "hibrit": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Dark Knight Rises",
+        "The Martian",
+        "The Departed",
+        "Moon",
+        "Django Unchained",
+        "Inglourious Basterds",
+        "Toy Story 3"
+      ],
+      "ilk_20": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Dark Knight Rises",
+        "The Martian",
+        "The Departed",
+        "Moon",
+        "Django Unchained",
+        "Inglourious Basterds",
+        "Toy Story 3"
+      ],
+      "genome": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Martian",
+        "The Dark Knight Rises",
+        "Toy Story 3",
+        "The Departed",
+        "How to Train Your Dragon",
+        "Moon",
+        "Inside Out"
+      ],
+      "tekil": [
+        "The Dark Knight",
+        "The Prestige",
+        "Up",
+        "The Dark Knight Rises",
+        "The Martian",
+        "The Departed",
+        "Toy Story 3",
+        "Moon",
+        "How to Train Your Dragon",
+        "Django Unchained"
+      ]
+    }
+  },
+  "n_training_ratings": 17320843,
+  "n_training_users": 142242
+}

@@ -1,0 +1,45 @@
+{
+  "selections": [
+    "Ratatuy (2007)",
+    "VOL-İ (2008)",
+    "Zindan Adası (2010)",
+    "Başlangıç (2010)",
+    "Yıldızlararası (2014)"
+  ],
+  "knn": [
+    "Kara Şövalye (2008)",
+    "Prestij (2006)",
+    "Yukarı Bak (2009)",
+    "Kara Şövalye Yükseliyor (2012)",
+    "Marslı (2015)",
+    "Ay (2009)",
+    "Oyuncak Hikayesi 3 (2010)",
+    "Zincirsiz (2012)",
+    "Ejderhanı Nasıl Eğitirsin (2010)",
+    "Soysuzlar Çetesi (2009)"
+  ],
+  "lambda": [
+    "Yukarı Bak (2009)",
+    "Kara Şövalye Yükseliyor (2012)",
+    "Marslı (2015)",
+    "Prestij (2006)",
+    "Kara Şövalye (2008)",
+    "Soysuzlar Çetesi (2009)",
+    "Ex Machina (2015)",
+    "Yarının Sınırında (2014)",
+    "Enigma (2014)",
+    "Geliş (2016)"
+  ],
+  "recommended_ids": [
+    9475,
+    10481,
+    11864,
+    8408,
+    8978,
+    9432,
+    11468,
+    11323,
+    11497,
+    12442
+  ]
+}

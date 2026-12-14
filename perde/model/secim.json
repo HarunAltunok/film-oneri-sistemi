@@ -1,0 +1,38 @@
+{
+  "selection": "lambda_gcn",
+  "version": "4.6.0",
+  "params": {
+    "objective": "lambdarank",
+    "metric": "None",
+    "lambdarank_truncation_level": 13,
+    "num_leaves": 15,
+    "min_data_in_leaf": 350,
+    "learning_rate": 0.055,
+    "max_bin": 127,
+    "lambda_l2": 2.0,
+    "seed": 70463,
+    "num_threads": 4,
+    "deterministic": true,
+    "force_col_wise": true,
+    "verbosity": -1
+  },
+  "trees": 220,
+  "keep": 8,
+  "limits": {
+    "hit@10": -0.01,
+    "ndcg@10": -0.0015
+  },
+  "train": {
+    "profiles": 28559,
+    "groups": 19769,
+    "rows": 988450,
+    "positives": 51185
+  },
+  "hashes": {
+    "knn.npz": "04709f66eb10233077a6602533e27991a1340719f27f365aec37ef5503af88a2",
+    "pop.npz": "9499a0537aab04461947be16bf6160851f63bb24f23632235132d3bedb2e24f8",
+    "light.npy": "2a8751f243c16efb8a2ba1323ff1bc2ae651b82915cf71b0387da7a70f4ded25",
+    "stats.json": "f65474a078661477baf7293520394eb79996f92a24a9cff0fd53fc38d476c42c",
+    "lambda_gcn.txt": "eb4240edbe14595a1166c9c6b9c92319d0a806030f1b1be9199370dab545c014"
+  }
+}
