@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100e0e">
-<title>Perde | Beş filmden kişisel önerilere</title>
+<title>Perde | Hibrit öneri sisteminin mimarisi</title>
 <link rel="stylesheet" href="perde/fonts.css">
 <link rel="stylesheet" href="perde/sunum.css">
 </head>
@@ -20,107 +20,161 @@
 <button class="brand" data-jump="0" aria-label="Kapağa dön"><svg><use href="#mark"/></svg>perde</button>
 <span class="section" id="chapter"></span>
 <nav aria-label="Sunum araçları">
+<button id="motion" title="Hareketi duraklat veya sürdür (M)" aria-label="Hareketi duraklat veya sürdür"></button>
 <button id="toc" aria-label="Bölümler" title="Bölümler (B)"><svg><use href="#menu"/></svg><span>Bölümler</span></button>
 <button id="notesBtn" title="Konuşma notları (N)" aria-label="Konuşma notları"><svg><use href="#notes"/></svg></button>
 <button id="fullBtn" title="Tam ekran (F)" aria-label="Tam ekran"><svg><use href="#full"/></svg></button>
 </nav>
 </header>
 <main>
-<section id="acilis" data-name="Perde" class="cover">
-<div class="inside">
-<div class="cap">EBLG463 &nbsp; / &nbsp; Grup 9</div>
-<h1>Perde</h1>
-<p>Beş filmden kişisel önerilere</p>
-<button class="primary" data-jump="1">Sunuma başla <svg><use href="#arrow"/></svg></button>
+<section id="acilis" data-name="Perde" class="stage cover">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">EBLG463 &nbsp; / &nbsp; Grup 9</div>
+ <h1>Perde</h1>
+ <p>Hibrit film öneri sisteminin mimarisi</p>
+<div class="deckline">İzleme sırasını bilmediğimiz beş filmden kişisel bir sıralamayı nasıl öğreniriz?</div>
+<button class="primary" data-jump="1">Sistemi incele <svg><use href="#arrow"/></svg></button>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="reel"></div>
+ <figcaption><span>35 mm &nbsp; / &nbsp; Film makarası</span></figcaption>
+ </figure>
+ </div>
+ </section>
+<section id="sistem" data-name="Teknoloji katmanları" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">Sistem tasarımı</div>
+ <h2>Hangi araç <em>nerede çalışıyor?</em></h2>
+ <div class="techList">
+<button><i>01</i>Python, pandas, SciPy</button>
+<button><i>02</i>PyTorch ve ONNX Runtime</button>
+<button><i>03</i>LightGBM</button>
+<button><i>04</i>JavaScript ve WebGL</button>
 </div>
-</section>
-
-<section id="secim" data-name="İlk seçimler">
-<div class="inside center">
-<div class="cap">Yeni kullanıcı</div>
-<h2>Beş film <em>yeter mi?</em></h2>
-<p>İzleme geçmişini bilmediğimiz birine, sevdiği beş filmden yola çıkarak ne önerebiliriz?</p>
-<div class="fan" id="fan" aria-label="Örnek seçimler"></div>
-<div id="filmCaption" class="caption" aria-live="polite"></div>
-</div>
-</section>
-
+<p class="read" id="techInfo" aria-live="polite"></p>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="stack"></div>
+ <figcaption><button class="link" id="explode">Katmanları birleştir</button></figcaption>
+ </figure>
+ </div>
+ </section>
 <section id="veri" data-name="Veri ve yöntem">
 <div class="inside">
 <div class="cap">MovieLens 25M &nbsp; / &nbsp; Tag Genome &nbsp; / &nbsp; TMDB</div>
-<h2>Geçmişten <em>geleceğe</em></h2>
+<h2>Veriyi <em>zamana göre ayırdık</em></h2>
 <div class="split data">
 <div><div class="number">25 <em>milyon</em></div>
-<p>MovieLens puanlarını kullanıcı ve zamana göre sıraladık. Filmleri ortak kimliklerle eşleştirip içerik etiketlerini ve özetleri ekledik.</p>
+<p>puanı kullanıcı ve zamana göre sıraladık. Film kimliklerini eşleştirip özellikleri Parquet dosyalarına, etkileşimleri seyrek matrislere yazdık.</p>
 <div class="rule"></div><small>Ana modelde 13.172 film var. 1.357 yeni yapımla katalog 14.529 filme ulaşıyor.</small></div>
 <div class="timeline">
 <h3>Örnek bir puan geçmişi</h3>
 <div class="frames" aria-hidden="true"></div>
 <div class="timeLabels"><b>Geçmiş &nbsp; %80</b><b>Test &nbsp; %20</b></div>
 <p>Geçmişte en az 4 puan alan son beş filmi seçtik. İlk 10 öneride kişinin daha sonra yüksek puan verdiği bir film aradık.</p>
-<small>Kesim anıyla aynı saniyedeki puanları geleceğe dahil etmedik.</small>
-</div>
+<small>Eğitimde geçmişin son %10’unu doğrulamaya ayırdık. Test hedefleri kesim anından kesinlikle sonra gelmeli.</small>
+<button class="link" id="splitInfo">Veri ayrımını incele</button></div>
 </div>
 </div>
 </section>
-
-<section id="hibrit" data-name="Hibrit KNN">
-<div class="inside">
-<div class="cap">Aday bulma &nbsp; / &nbsp; 01</div>
-<h2>İki filmi <em>ne yakınlaştırır?</em></h2>
-<div class="split">
-<div><p>Hibrit KNN, ortak izleyicilerin puanlarını ve içerik etiketlerini birlikte kullanır. Ortak izleyici sayısı arttıkça puanlara daha çok ağırlık veririz.</p>
-<div class="formula">w = n / (n + 100)</div><small>Benzerlik = w × puan benzerliği + (1 − w) × 0,25 × içerik benzerliği</small></div>
-<div class="mixer">
-<label for="common">İki filme de puan veren kişi sayısı</label>
-<div class="mixvalue"><output for="common" id="n">100</output><em id="pct">%50</em></div>
-<div class="meter"><i id="weight"></i></div>
-<div class="sides"><span>Puan ağırlığı (w)</span><span>Kalan pay (1 − w)</span></div>
-<input type="range" id="common" min="0" max="900" step="10" value="100">
-<div class="sides"><span>0 kişi</span><span>900 kişi</span></div>
-</div>
-</div></div>
-</section>
-
-<section id="mimari" data-name="Aday havuzu">
-<div class="inside">
-<div class="cap">Aday bulma &nbsp; / &nbsp; 02</div>
-<h2>İki yol, <em>70 aday</em></h2>
-<div class="split">
-<div><p>KNN en fazla 50 benzer film getirir. SASRec geçmiş izleyici dizilerinden öğrendiği ilişkilerle 20 farklı film daha ekler.</p>
-<p class="aside">Seçim sırasının etkisini kaldırmak için beş filmin 120 dizilişini değerlendirip puanları ortalarız.</p>
-<button class="textBtn" id="replay">Akışı yeniden oynat <svg><use href="#arrow"/></svg></button></div>
-<div class="flow">
-<div class="sources"><strong>50 <span>Hibrit KNN</span></strong><strong>20 <span>SASRec</span></strong></div>
-<div class="dots" aria-hidden="true"></div>
-<div class="flowLegend">Her nokta farklı bir aday film</div>
-<div class="pipeline"><span>LambdaRank</span><span>8 + 2</span><strong>10 film</strong></div>
-</div>
-</div></div>
-</section>
-
-<section id="sirala" data-name="LambdaRank">
-<div class="inside">
-<div class="cap">Sıralama &nbsp; / &nbsp; 34 özellik, 220 ağaç</div>
-<h2>Neden <em>Ucuz Roman?</em></h2>
-<div class="split">
-<div><p>LambdaRank, bir izleyicinin adayları arasında hangi filmin öne çıkacağını öğrenir.</p>
-<div class="features"><div><b>14</b> KNN, puanlar ve film bilgileri</div><div><b>16</b> Tür, Tag Genome, MiniLM ve LightGCN</div><div><b>4</b> SASRec puanları ve benzerlikleri</div></div>
-<small>MiniLM film özetlerini, LightGCN ise izleyicilerle filmler arasındaki bağlantıları temsil eder.</small></div>
-<div class="experiment">
-<h3>Ucuz Roman’ın model sırası</h3>
-<div class="ordinal" aria-live="polite"><span id="rank">1</span><em>. sıra</em></div>
-<button role="switch" aria-checked="false" class="switch" id="neutral">SASRec değerlerini ortancaya çek</button>
-<small>Diğer adayların puanları sabit. Bu örnek, bir özellik grubunun sıralamayı ne kadar değiştirebildiğini gösteriyor.</small></div>
-</div></div>
-</section>
-
+<section id="hibrit" data-name="Hibrit KNN" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">01 &nbsp; / &nbsp; Aday üretimi</div>
+ <h2>Ortak puanlara <em>ne kadar güvenelim?</em></h2>
+ <p>Hibrit KNN, iki filmi puanlayan kişi sayısı arttıkça ortak puanlara daha fazla ağırlık verir.</p>
+<div class="control"><label for="common">Ortak izleyici sayısı <output id="n">100</output></label>
+<input id="common" type="range" min="0" step="10" max="900" value="100">
+<div class="sides"><span>0</span><span>900</span></div></div>
+<div class="equation">w = n / (n + 100) <strong id="pct"></strong></div>
+<small>Benzerlik = w × puan benzerliği + (1 − w) × 0,25 × içerik benzerliği</small>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="knn"></div>
+ <figcaption><span>Puan ağırlığına göre değişen bağlantılar</span></figcaption>
+ </figure>
+ </div>
+ </section>
+<section id="uzay" data-name="Film vektörleri" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">02 &nbsp; / &nbsp; Temsil öğrenme</div>
+ <h2>Aynı filmler, <em>iki uzay</em></h2>
+ <div class="choose" id="spaceBtns"><button>MiniLM</button><button>LightGCN</button></div>
+<p id="spaceCopy"></p><div id="fan" aria-label="Örnek filmler"></div>
+<div id="filmCaption" class="read" aria-live="polite"></div>
+<small id="spaceNote"></small>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="space"></div>
+ <figcaption><span>2.048 film &nbsp; / &nbsp; PCA ile 3 boyuta izdüşüm</span></figcaption>
+ </figure>
+ </div>
+ </section>
+<section id="graf" data-name="LightGCN" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">03 &nbsp; / &nbsp; Çizge sinir ağı</div>
+ <h2>LightGCN <em>neyi öğreniyor?</em></h2>
+ <p>6,95 milyon beğeniden bir çizge kurduk. Her katmanda komşu vektörleri bağlantı sayılarına göre ağırlıklandırıp topladık.</p>
+<div class="choose" id="depthBtns"><button>Başlangıç</button><button>1. katman</button><button>2.</button><button>3.</button></div>
+<div class="read" id="depthText"></div>
+<button class="link" id="bpr">BPR kaybı ve eğitim ayrıntıları</button>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="graph"></div>
+ <figcaption><span><b>●</b> Film &nbsp; <i>●</i> İzleyici &nbsp; / &nbsp; Şematik yayılım</span></figcaption>
+ </figure>
+ </div>
+ </section>
+<section id="sasrec" data-name="SASRec" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">04 &nbsp; / &nbsp; Transformer</div>
+ <h2>SASRec <em>nereye bakıyor?</em></h2>
+ <p>SASRec sıradaki filmi tahmin etmeyi öğrenir. Seçimlerin tarihini bilmediğimiz için 5! = 120 dizilişin son durumlarını ortalıyoruz.</p>
+<div class="choose" id="headBtns"><button>1. dikkat başlığı</button><button>2. başlık</button></div>
+<div id="attText" class="read"></div>
+<button class="link" id="reverse">Sırayı ters çevir</button>
+<button class="link" id="maskInfo">Maske ve 120 diziliş</button>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="attention"></div>
+ <figcaption><span>İlk katman &nbsp; / &nbsp; Son satırın dikkat ağırlıkları</span></figcaption>
+ </figure>
+ </div>
+ </section>
+<section id="mimari" data-name="Aday havuzu" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">05 &nbsp; / &nbsp; İki aday kaynağı</div>
+ <h2>Beş seçimden <em>70 adaya</em></h2>
+ <p>En fazla 50 KNN adayını koruyoruz. SASRec’in en yüksek puan verdiği filmlerden 20 yeni aday ekliyoruz. Ortak filmleri yalnızca bir kez alıyoruz.</p>
+<button class="primary" id="sortPool">Adayları sırala <svg><use href="#arrow"/></svg></button>
+<div class="read" id="poolInfo"></div>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="pool"></div>
+ <figcaption><span><b>●</b> 50 KNN &nbsp; <i>●</i> 20 SASRec</span></figcaption>
+ </figure>
+ </div>
+ </section>
+<section id="sirala" data-name="LambdaRank" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">06 &nbsp; / &nbsp; LightGBM</div>
+ <h2>220 ağaç, <em>tek sıralama</em></h2>
+ <p>LambdaRank, aynı profildeki adayları 34 özellikle karşılaştırır. Sıralama hatası üst sıraları daha çok etkiliyorsa öğrenme adımı büyür.</p>
+<div class="controls"><label>Örnek aday<select id="candidate"></select></label><label>Karar ağacı<select id="treeNo"></select></label></div>
+<div class="read" id="treeRead"></div>
+<button id="features" class="link">34 özelliği incele</button>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="tree"></div>
+ <figcaption><span>Turuncu yol, adayın geçtiği kararlar</span></figcaption>
+ </figure>
+ </div>
+ </section>
 <section id="denge" data-name="Son iki sıra">
 <div class="inside">
 <div class="cap">Liste dengesi &nbsp; / &nbsp; 8 + 2</div>
-<h2>Beş seçime de <em>yer var mı?</em></h2>
+<h2>Son iki sırayı <em>nasıl seçtik?</em></h2>
 <div class="split">
-<div><p>İlk sekiz filmi koruruz. Kalan iki yerde, henüz önerilere katkı vermeyen seçimlerle bağlantılı filmlere öncelik veririz.</p>
+<div><p>İlk sekiz filmi sabit tutuyoruz. Son iki adımda en çok yeni seçimi temsil eden aday kazanıyor. Eşitlikte LambdaRank sırası geçerli.</p>
 <button role="switch" aria-checked="false" class="switch" id="balance">Son iki sırayı dengele</button>
 <p id="change" class="aside" aria-live="polite"></p></div>
 <div><div class="sides"><span>İlk sekiz sabit</span><span id="represented"></span></div>
@@ -129,7 +183,6 @@
 <small>Bir seçimi, en az bir öneriye pozitif KNN katkısı varsa temsil edilmiş sayıyoruz.</small></div>
 </div></div>
 </section>
-
 <section id="deney" data-name="Sonuçlar">
 <div class="inside"><div class="cap">Eğitim matrisi dışındaki 209 profil</div>
 <h2>İsabetli liste sayısı <em>38’den 56’ya</em></h2>
@@ -138,34 +191,47 @@
 <small>Önceki sürümde 50 KNN adayı vardı. İki ağlı sürüm 10 SASRec ve 10 HSTU adayı ekliyor. Tüm yöntemleri aynı 209 profilde karşılaştırdık.</small>
 </div>
 </section>
-
 <section id="karar" data-name="Karar ve sınırlar">
 <div class="inside">
 <div class="cap">Model seçimi</div>
-<h2>İki ek isabet <em>yeterli mi?</em></h2>
+<h2>HSTU’nun <em>ek katkısı var mı?</em></h2>
 <div class="split">
 <div><div class="number">+0,96 <em>puan</em></div>
 <h3>HSTU ile Hit@10 farkı (yüzde puan)</h3>
 <div class="interval" aria-label="Yüzde 95 güven aralığı eksi 2,39 ile artı 4,78 yüzde puan"><i></i><b></b></div>
 <div class="sides"><span>−2,39</span><span>%95 güven aralığı</span><span>+4,78</span></div>
 <small>1.000 eşleşik bootstrap örneklemesi. Aralık sıfırı içeriyor.</small></div>
-<div><p>İki ağ 58, SASRec kullanan sürüm 56 isabet buldu. Ek fayda belirsiz kaldığı için daha hızlı çalışan tek ağı seçtik.</p>
+<div><p>20 SASRec adayının 10’unu HSTU ile değiştirdik. 9 profilde isabet kazandık, 7’sinde kaybettik. Ek fayda belirsiz kaldı. Daha hızlı SASRec sürümünü seçtik.</p>
 <p class="aside">Bu 209 kişinin puan geçmişi kısa. Sonuçları tüm izleyicilere genelleyemeyiz. İzleme niyetini ayrıca gerçek kullanıcılarla ölçmek gerekiyor.</p>
 <button class="textBtn" id="limits">Yeni filmlerde ne oluyor? <svg><use href="#arrow"/></svg></button>
 </div></div></div>
 </section>
-
+<section id="dagitim" data-name="Tarayıcıda çıkarım" class="stage ">
+ <div class="inside stageGrid">
+ <div class="speech"><div class="cap">Çalışma zamanı &nbsp; / &nbsp; JavaScript</div>
+ <h2>Model <em>tarayıcıda</em></h2>
+ <p>Python’da hazırladığımız ağırlıkları, film vektörlerini ve karar ağaçlarını sıkıştırıp HTML içine yerleştirdik.</p>
+<div class="choose" id="runBtns"><button>Ön hesaplama</button><button>Canlı çıkarım</button></div>
+<div class="read" id="runtimeInfo"></div>
+<small>Python ve JavaScript, 209 profilin tamamında aynı 10 filmi aynı sırayla verdi.</small>
+ </div>
+ <figure>
+ <div class="viewport" data-scene="stack"></div>
+ <figcaption><span>Yerel paket &nbsp; / &nbsp; Sunucusuz çıkarım</span></figcaption>
+ </figure>
+ </div>
+ </section>
 <section id="demo" data-name="Canlı gösterim" class="finale">
 <div class="inside center">
-<div class="cap">Canlı gösterim</div>
+<div class="cap">Canlı model doğrulaması</div>
 <h2>Perde</h2>
-<p>Sevdiğin beş filmi seç. Sana on film önerelim.</p>
+<p>Beş seçimle modeli çalıştıralım.</p>
 <button class="primary" id="launch">Perde’yi aç <svg><use href="#arrow"/></svg></button>
 <div id="loadState" role="status"></div>
 <button class="exampleBtn" id="staticExample">Örnek listeyi incele</button>
 </div>
 </section>
-</main>
+</main><div id="shutter" aria-hidden="true"></div>
 <footer>
 <button id="refs">Kaynaklar</button>
 <div id="progress" aria-label="Bölümler"></div>
@@ -174,6 +240,8 @@
 <dialog id="drawer"><div class="bar"><h3 id="drawerTitle"></h3><button id="close" aria-label="Kapat">×</button></div><div id="drawerBody"></div></dialog>
 <div id="cinema" hidden><div class="exitBar"><button id="back"><svg><use href="#arrow"/></svg>Sunuma dön</button><span>CANLI GÖSTERİM</span><button id="newSession">Yeni oturum</button></div><iframe id="app" title="Perde film öneri uygulaması" allow="fullscreen"></iframe></div>
 <!--BUNDLE-->
+<script src="perde/engine.js"></script>
+<script src="perde/iz.js"></script>
 <script src="perde/konusma.js"></script>
 <script src="perde/sunum.js"></script>
 </body>

@@ -28,20 +28,27 @@ const round = (x) => Math.round(x * 10) / 10;
       });
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
-      page.setDefaultTimeout(6500);
+      page.setDefaultTimeout(11000);
       const click = (sel) => page.locator(sel).first().click();
       const next = async (i) => {
         await page.evaluate((i) => go(i), i);
-        await page.waitForFunction(
-          (i) => current === i && Math.abs(sections[i].getBoundingClientRect().top) < 2,
-          i,
-        );
+        await page.waitForFunction((i) => current === i && sections[i].classList.contains("active"), i);
+        if (normal)
+          await page.evaluate(() =>
+            Promise.all(
+              sections[current]
+                .getAnimations({ subtree: true })
+                .filter((a) => a.effect.getTiming().iterations === 1)
+                .map((a) => a.finished),
+            ),
+          );
+        await check();
       };
       const t = performance.now();
       await page.goto(file);
       await page.evaluate(() => document.fonts.ready);
       const opened = performance.now() - t;
-      assert.equal(await page.locator("section").count(), 10);
+      assert.equal(await page.locator("section").count(), 14);
       assert.deepEqual(errors, []);
       const check = async () => {
         const visible = await page.evaluate(() => [
@@ -53,12 +60,36 @@ const round = (x) => Math.round(x * 10) / 10;
         assert(visible.every(Boolean), JSON.stringify({ width, visible }));
       };
       await check();
+      assert(
+        await page.evaluate(() => !!studio && document.querySelector("section.active canvas")?.width > 20),
+      );
+      if (normal) {
+        await page.keyboard.press("m");
+        assert(await page.evaluate(() => state.still));
+        await page.keyboard.press("m");
+        const box = await page.locator("main canvas").boundingBox();
+        const x = box.x + box.width / 2,
+          y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 80, y + 50);
+        await page.mouse.up();
+        await click("#acilis figcaption button");
+        await page.keyboard.press("ArrowRight");
+        assert.equal(await page.evaluate(() => current), 1);
+        await page.keyboard.press("ArrowLeft");
+        assert.equal(await page.evaluate(() => current), 0);
+      }
       await click("#toc");
       await click('#drawer [data-jump="1"]');
       await page.waitForFunction(() => current === 1);
       if (normal) await page.waitForTimeout(650);
-      await click("#fan button");
-      assert.match(await page.locator("#filmCaption").textContent(), /Parazit/);
+      await click(".techList button:nth-child(2)");
+      await click("#explode");
+      assert.match(await page.locator("#techInfo").textContent(), /PyTorch/);
+      await next(2);
+      await click("#splitInfo");
+      await click("#close");
       await click("#notesBtn");
       await click("#qa");
       assert.equal(await page.locator("#drawerBody strong").count(), 15);
@@ -68,28 +99,62 @@ const round = (x) => Math.round(x * 10) / 10;
       await page.keyboard.press("End");
       assert.equal(await page.locator("#pct").textContent(), "%90");
       await next(4);
-      await click("#replay");
-      assert.equal(await page.locator(".dots i").count(), 70);
+      await click("#fan button");
+      assert.match(await page.locator("#filmCaption").textContent(), /Parazit/);
+      await click("#spaceBtns button:last-child");
+      assert.match(await page.locator("#filmCaption").textContent(), /0,9327/);
       await next(5);
-      await click("#neutral");
-      assert.equal(await page.locator("#rank").textContent(), "19");
+      await click("#depthBtns button:first-child");
+      assert.equal(await page.evaluate(() => state.depth), 0);
+      await click("#bpr");
+      await click("#close");
       await next(6);
+      const first = await page.locator("#attText").textContent();
+      await click("#headBtns button:last-child");
+      await click("#reverse");
+      assert.notEqual(await page.locator("#attText").textContent(), first);
+      await click("#maskInfo");
+      assert.equal(await page.locator("#drawer li").count(), 5);
+      await click("#close");
+      await next(7);
+      await click("#sortPool");
+      assert.equal(await page.evaluate(() => state.sorted && evidence.trace.length), 70);
+      await next(8);
+      const pathA = await page.locator("#treeRead").textContent();
+      await page.selectOption("#candidate", "2");
+      await page.selectOption("#treeNo", "4");
+      assert.notEqual(await page.locator("#treeRead").textContent(), pathA);
+      await click("#features");
+      await click("#close");
+      await next(9);
       await click("#balance");
       assert.match(await page.locator("#ninth").textContent(), /Köpek Adası/);
-      await next(7);
+      await next(10);
       for (const i of [1, 2, 3, 0]) {
         await page.locator(".tabs button").nth(i).click();
         assert.equal(await page.locator(".result").count(), 3);
+        if (normal)
+          await page.evaluate(() =>
+            Promise.all(
+              sections[current]
+                .getAnimations({ subtree: true })
+                .filter((a) => a.effect.getTiming().iterations === 1)
+                .map((a) => a.finished),
+            ),
+          );
         await check();
       }
       assert.match(await page.locator("#bars").textContent(), /56 \/ 209/);
-      const ready = performance.now();
-      await next(8);
-      await page.waitForFunction(() => loaded);
-      const warmed = performance.now() - ready;
+      await next(11);
       await click("#limits");
       await click("#close");
-      await next(9);
+      const ready = performance.now();
+      await next(12);
+      await page.waitForFunction(() => loaded);
+      const warmed = performance.now() - ready;
+      await click("#runBtns button:last-child");
+      assert.match(await page.locator("#runtimeInfo").textContent(), /LambdaRank/);
+      await next(13);
       await click("#staticExample");
       assert.equal(await page.locator("#drawer li").count(), 10);
       await click("#close");

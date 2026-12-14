@@ -6,32 +6,41 @@
 
 | Süre | Bölümler | Gösterim |
 |---|---|---|
-| 00:00–01:10 | 1–2 | Beş favoriden yola çıkan araştırma sorusu ve örnek seçimler |
-| 01:10–03:00 | 3–4 | Zaman ayrımı ve ortak izleyici sayısına göre değişen KNN katsayısı |
-| 03:00–04:55 | 5–6 | 50 + 20 aday, SASRec ve 34 özellikli LambdaRank |
-| 04:55–06:45 | 7–8 | Son iki sırayı dengeleme ve dört ölçütle karşılaştırma |
-| 06:45–07:35 | 9 | HSTU kararı, güven aralığı ve yeni filmler |
-| 07:35–09:00 | 10 | İzleyicinin seçimleriyle gerçek motoru çalıştırma |
+| 00:00–00:50 | 1–2 | Sırasız beş seçim ve teknoloji katmanları |
+| 00:50–02:05 | 3–4 | MovieLens, zaman ayrımı ve hibrit KNN katsayısı |
+| 02:05–03:25 | 5–6 | MiniLM, LightGCN ve üç katmanlı çizge yayılımı |
+| 03:25–04:40 | 7–8 | SASRec dikkat ağırlıkları, 120 diziliş ve 50 + 20 aday |
+| 04:40–05:55 | 9–10 | 34 özellikli LambdaRank, ağaç yolu ve son iki sıra |
+| 05:55–07:10 | 11–12 | 209 profilde dört ölçüt, HSTU kararı ve güven aralığı |
+| 07:10–07:40 | 13 | Tarayıcıda çıkarım ve Python ile tutarlılık |
+| 07:40–09:00 | 14 | İzleyici seçimleriyle canlı gösterim |
 
-Sonrasında üç dakika soru-cevap için 15 cevaplık bir havuz var. Dört kişi için olası bölüm paylaşımı 1–3, 4–5, 6–7 ve 8–10. Süreler prova hedefidir. Konuşma metni ve yanıtlar [tek kaynaktan](../site/perde/konusma.js) sunuma ve prova PDF’ine gelir.
+Prova hedefi dokuz dakika anlatım ve üç dakika soru-cevap. Dört kişi sırasıyla 1–4, 5–7, 8–10 ve 11–14. bölümleri paylaşabilir. Konuşmalar ve 15 olası sorunun yanıtları [tek kaynaktan](../site/perde/konusma.js) sunuma ve 10 sayfalık prova PDF’ine gelir.
 
-**Örnek akış** — Örneği yükle ile Parazit, Büyük Budapeşte Oteli, Dövüş Kulübü, Ruhların Kaçışı ve Baba seçilir. Ucuz Roman birinci gelir. Yalnız o adayın dört SASRec değerini sütun medyanlarına çekmek sırasını 19’a indirir. Köpek Adası 49. sıradan 9. sıraya gelir. Anahtarlar bu sabit örneğin iki durumunu gösterir. Canlı gösterim listeyi yeniden hesaplar.
+## Etkileşimli örnek
+
+“Örneği yükle” ile Parazit, Büyük Budapeşte Oteli, Dövüş Kulübü, Ruhların Kaçışı ve Baba seçilir. Ucuz Roman birinci gelir. Yalnız o adayın dört SASRec değerini sütun medyanlarına çekmek sırasını 19’a indirir. Dengeleme Köpek Adası’nı 49. sıradan 9. sıraya taşır. Son bölümde gerçek motor yeni bir liste hesaplar.
+
+- 3B harita aynı 2.048 filmi iki ayrı PCA izdüşümünde gösterir. Eksenler ve ölçekler iki görünüm arasında birebir karşılaştırılamaz. Beş seçimle Ucuz Roman arasındaki kosinüs değerleri özgün vektörlerden gelir.
+- SASRec sahnesi kayıtlı ağın ilk katmanındaki iki dikkat başlığının ileri ve ters sıradaki çıktısını gösterir. Sayılar son konuma aittir. Model öneri üretirken 120 dizilişin tamamını hesaba katar.
+- Adayların kaynakları, örnek sıralama ve beş ağacın eşikleri tarayıcıdaki modelden alınır. Ağaç seçici ilk 10 aday için çalışır. Gerçek sıralamada 220 ağacın tümü kullanılır.
+- Çip katmanları, KNN bağlantıları ve LightGCN çizgesi kavramsal gösterimlerdir. [Sahne kodu](sahne.mjs), [izdüşüm ve dikkat hesabı](sahne_verisi.py), [örnek üretimi](iz.cjs).
 
 ## İnternet kapalıyken uçtan uca ölçüm
 
-Tek dosyalık 96.531.572 baytlık yerel HTML, aynı bilgisayarda Chrome ve Playwright, her görünüm için bir koşu. Yalnızca ilk satırdaki koşuda hareketler açık. Bunlar masaüstü tarayıcısında farklı ekran boyutlarıdır. Fiziksel telefon kıyaslaması yapılmadı.
+Tek dosyalık 96.059.626 baytlık HTML, aynı bilgisayarda Chrome ve Playwright, her görünüm için bir koşu. Yalnız ilk satırdaki koşuda hareketler açık. Bunlar masaüstü tarayıcısında farklı ekran boyutlarıdır. Fiziksel telefon kıyaslaması yapılmadı.
 
-| Ekran | Sayfa ve fontlar | 9. bölüme geçiş ve model hazırlığı | Düğmeden ilk görünür afişe | Listeyi hesaplayıp çizme |
+| Ekran | Sayfa ve fontlar | 13. bölüm geçişi ve model hazırlığı | Düğmeden ilk görünür afişe | Listeyi hesaplayıp çizme |
 |---|---:|---:|---:|---:|
-| 1366 × 768 | 231 ms | 481 ms | 183 ms | 107 ms |
-| 390 × 844 | 223 ms | 332 ms | 180 ms | 94 ms |
-| 320 × 710 | 224 ms | 337 ms | 176 ms | 93 ms |
-| 768 × 1024 | 225 ms | 338 ms | 183 ms | 108 ms |
-| 1280 × 720 | 229 ms | 338 ms | 176 ms | 108 ms |
-| 1920 × 1080 | 229 ms | 336 ms | 178 ms | 108 ms |
-| 1440 × 900 | 228 ms | 337 ms | 182 ms | 108 ms |
+| 1366 × 768 | 983 ms | 1283 ms | 190 ms | 111 ms |
+| 390 × 844 | 292 ms | 326 ms | 179 ms | 96 ms |
+| 320 × 710 | 317 ms | 325 ms | 179 ms | 96 ms |
+| 768 × 1024 | 300 ms | 324 ms | 177 ms | 94 ms |
+| 1280 × 720 | 302 ms | 326 ms | 174 ms | 96 ms |
+| 1920 × 1080 | 291 ms | 334 ms | 174 ms | 95 ms |
+| 1440 × 900 | 298 ms | 318 ms | 178 ms | 96 ms |
 
-Son sütun düğmenin JavaScript ile tetiklenmesinden sonraki iki animasyon karesine kadar geçen süreyi içerir. Afiş görünürlüğü geçiş animasyonunun tamamlandığı anı ölçmez. Ağ gecikmesi kapsam dışıdır. Kaynak sayfası ve ayrı Perde.html ile de yedi boyutta geçişi doğruladık. Küçük ekranlarda içerik dikey kayar.
+Son sütun düğmenin JavaScript ile tetiklenmesinden sonraki iki animasyon karesine kadar geçen süreyi içerir. Afiş görünürlüğü geçiş animasyonunun tamamlandığı anı ölçmez. Ağ gecikmesi kapsam dışıdır. İlk satırda 13. bölümün giriş animasyonu da geçiş süresine dahildir. Küçük ekranlarda içerik dikey kayar.
 
 [Entegrasyon testi](sunum-check.cjs) gezinmeyi, notları, grafikleri, kayıtlı örneği, canlı sıralamayı, açıklamayı, oy verip geri almayı ve sunuma dönüşü denetler. İlk boyutta yeni oturum da sınanır. Python ile tarayıcı karşılaştırması ayrıca 209 aynı sıralı liste verdi. Bu, 209 isabet anlamına gelmez. Gelecek yüksek puanlarından birini ilk onda bulan liste sayısı 56’dır.
 

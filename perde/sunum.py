@@ -19,8 +19,10 @@ def package(product: Path, out: Path):
                 data = base64.b64encode((assets / name).read_bytes()).decode()
                 css = css.replace(f"url({name})", f"url(data:image/jpeg;base64,{data})")
         page = page.replace(f'<link rel="stylesheet" href="perde/{file}">', f"<style>{css}</style>")
-    for file in ["konusma.js", "sunum.js"]:
+    for file in ["engine.js", "iz.js", "konusma.js", "sunum.js"]:
         script = (assets / file).read_text(encoding="utf-8").replace("</script", r"<\/script")
+        if file == "engine.js":
+            script = "/*" + (assets / "THREE-LICENSE.txt").read_text() + "*/\n" + script
         page = page.replace(f'<script src="perde/{file}"></script>', f"<script>{script}</script>")
     child = product.read_text(encoding="utf-8").replace("</script", r"<\/script")
     if 'id="payload"' not in child or "perde:ready" not in child:

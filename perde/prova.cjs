@@ -30,12 +30,12 @@ small{color:#645551;font-size:9pt;display:block;margin-top:2.5mm}
 .qa{margin-top:5mm}
 footer{position:absolute;bottom:12mm;left:18mm;right:18mm;color:#734535;border-top:1px solid #d9c1b2;padding-top:3mm}
 </style>`;
-for (let i = 0; i < 8; i++) {
+for (let i = 0; i < 10; i++) {
   html +=
     "<section><header><b>Perde</b><span>" +
-    (i < 5 ? "KONUŞMA METNİ &nbsp; / &nbsp; 09 DK" : "SORU HAVUZU &nbsp; / &nbsp; 03 DK") +
+    (i < 7 ? "KONUŞMA METNİ &nbsp; / &nbsp; 09 DK" : "SORU HAVUZU &nbsp; / &nbsp; 03 DK") +
     "</span></header>";
-  if (i < 5) {
+  if (i < 7) {
     talk.slice(i * 2, i * 2 + 2).forEach(([time, text, cue, source], j) => {
       html +=
         "<article><h2><span>" +
@@ -51,10 +51,10 @@ for (let i = 0; i < 8; i++) {
         "</small></article>";
     });
   } else {
-    questions.slice((i - 5) * 5, (i - 4) * 5).forEach(([q, a], j) => {
+    questions.slice((i - 7) * 5, (i - 6) * 5).forEach(([q, a], j) => {
       html +=
         '<article class="qa"><h2><span>' +
-        ((i - 5) * 5 + j + 1) +
+        ((i - 7) * 5 + j + 1) +
         "</span>" +
         q +
         "</h2><p>" +
@@ -63,9 +63,9 @@ for (let i = 0; i < 8; i++) {
     });
   }
   html +=
-    "<footer>EBLG463 &nbsp; / &nbsp; GRUP 9<span>0" +
-    (i + 1) +
-    " &nbsp; / &nbsp; 08</span></footer></section>";
+    "<footer>EBLG463 &nbsp; / &nbsp; GRUP 9<span>" +
+    String(i + 1).padStart(2, "0") +
+    " &nbsp; / &nbsp; 10</span></footer></section>";
 }
 (async () => {
   const b = await chromium.launch({ channel: "chrome" });
