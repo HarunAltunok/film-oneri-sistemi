@@ -1,4 +1,4 @@
-"""Python ile aynı 209 profilin tarayıcı karşılaştırmasını hazırla."""
+"""Python ile aynı sırasız beşli profillerin tarayıcı karşılaştırmasını hazırla."""
 
 import json
 import sys

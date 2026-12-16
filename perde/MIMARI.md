@@ -1,5 +1,7 @@
 # Perde’nin öneri mimarileri
 
+[Güncel sırasız değerlendirme](../deneyler/bes_sirali/SIRASIZ.md) 255 kişinin saklı beğenilerini ölçüyor. Aşağıdaki zaman sıralı sonuçlar önceki deneyin kaydıdır.
+
 **Etkin yol** — 5 seçim → en fazla 50 hibrit KNN adayı + 20 farklı SASRec adayı → 34 özellik → 220 ağaçlı LambdaRank → 8+2 → 10 film.
 
 SASRec, beş filmin 120 olası dizilişini değerlendirir. Ortak başlangıçları bir kez hesaplar ve son gizli durumları ortalar. Tıklama sırası sonucu değiştirmez. Adayın SASRec puanı, en yüksek puana göre farkı, seçimlerle en yüksek ve ortalama vektör benzerliği önceki 30 özelliğe eklenir. MiniLM ve LightGCN vektörleri önceden hesaplanmıştır. HSTU tarayıcıya yüklenmez.

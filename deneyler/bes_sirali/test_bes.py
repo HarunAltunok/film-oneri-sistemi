@@ -74,3 +74,15 @@ def test_live_gap_uses_the_catalog_maximum():
     assert features[0, 0, 1] == 0
     np.testing.assert_array_equal(features[0, :, 0], scores[0, 5:])
     assert features[0, 1, 1] < 0
+
+
+def test_bootstrap_keeps_repeated_draws_together():
+    import pandas as pd
+    from deneyler.bes_sirali.bagimsiz import summarize
+
+    columns = ("hit@10", "recall@10", "ndcg@10")
+    scores = pd.DataFrame({k: [1, 0, 0, 1] for k in columns})
+    frames = dict(only_sasrec=scores, perde=scores * 0, mix70=scores, sasrec=scores, hstu=scores)
+    result = summarize(frames, dict(eligible=2, repeats=2))
+    delta = result["comparisons"]["only_sasrec_minus_perde"]["hit@10"]
+    assert delta["n_users"] == 2 and delta["ci_low"] == delta["ci_high"] == 0.5

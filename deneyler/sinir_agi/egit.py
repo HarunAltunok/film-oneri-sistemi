@@ -1,23 +1,7 @@
-"""Sirali sinir agi deneyi: SASRec ya da HSTU'yu egitir ve KNN ile AYNI kosullarda olcer.
+"""SASRec veya HSTU eğitimi ve sırasız beş filmle kullanıcı bazlı doğrulama/test.
 
-Kullanim (proje kok klasorunden):
-    python deneyler/sinir_agi/egit.py --model sasrec
-    python deneyler/sinir_agi/egit.py --model hstu
-    python deneyler/sinir_agi/egit.py --model sasrec --kucuk      # birkac dakikalik deneme (kod calisiyor mu?)
-
-Adil karsilastirma icin KNN ile ortak olanlar:
-  - ayni zamana dayali bolme (fit / val / test), ayni 10.000 test kullanicisi, ayni 5.000 ayar kullanicisi
-  - ayni olcum fonksiyonu: filmrec.models.metrics.evaluate_ranking (NDCG@10, ilgili = puan >= 4)
-  - ayar secimi yalnizca dogrulamada (val); test en sonda BIR KEZ olculur
-
-Akis:
-  1) Egitim: model YALNIZCA fit puanlariyla egitilir. Her epoch sonunda val'de NDCG@10 olculur; en iyi epoch
-     saklanir, "sabir" kadar epoch iyilesme olmazsa egitim durur (erken durdurma).
-  2) Test: en iyi agirliklarla, kullanicinin fit + val gecmisine bakilarak test puanlari tahmin edilir
-     (KNN de fit + val ile egitilip test'te olculuyor).
-  3) Karsilastirma: ayni kullanicilarda Item-KNN de hesaplanir ve eslesik bootstrap ile fark test edilir.
-
-Cikti: deneyler/sinir_agi/sonuclar/<model>/{metrics.json, gecmis.csv, model.pt}
+Eğitim puanlama dizilerini kullanır. Ayrı doğrulama ve test kullanıcılarından
+yalnızca beş favori alınır. Çıktılar eski dağıtım ağırlıklarından ayrı tutulur.
 """
 from __future__ import annotations
 
@@ -31,11 +15,14 @@ import pandas as pd
 import torch
 import torch.nn.functional as F
 
-from filmrec.config import INTERIM, PROCESSED, REPORTS, get_logger, params, read_json, write_json
-from filmrec.models.data_io import matrices
+from filmrec.config import INTERIM, ROOT, get_logger, params, write_json
+from filmrec.models.metrics import to_csr
 from filmrec.models.metrics import evaluate_ranking, paired_bootstrap
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))   # sasrec.py ve hstu.py bu klasorde
+sys.path.insert(0, str(ROOT))
+from deneyler.sinir_agi.besli import SEED, draw, holdout  # noqa: E402
+from deneyler.bes_sirali.vektor import encode  # noqa: E402
 from hstu import HSTU  # noqa: E402
 from sasrec import SASRec  # noqa: E402
 
@@ -87,20 +74,43 @@ class Diziler:
 
 
 class Puanlayici:
-    """evaluate_ranking'in bekledigi arayuz: score(R_satirlari, self_idx) -> (kullanici x film) skor matrisi."""
+    """Beş eşit ağırlıklı seçimi Perde ile aynı 120 dizilişte oku."""
 
-    def __init__(self, model, diziler: Diziler, L: int, cihaz: torch.device):
-        self.model, self.diziler, self.L, self.cihaz = model, diziler, L, cihaz
+    def __init__(self, model, cihaz):
+        self.model, self.cihaz = model, cihaz
 
-    @torch.no_grad()
-    def score(self, R_rows, self_idx=None) -> np.ndarray:
+    @torch.inference_mode()
+    def score(self, R_rows, self_idx=None):
         self.model.eval()
-        X, T = self.diziler.son(self_idx, self.L)
-        X, T = torch.from_numpy(X).to(self.cihaz), torch.from_numpy(T).to(self.cihaz)
-        with oto_hassasiyet(self.cihaz):
-            h = self.model(X, T)[:, -1]                       # son konum = "siradaki film" tahmini
-            s = h @ self.model.film_vektorleri().T
-        return s.float().cpu().numpy()
+        if not np.all(np.diff(R_rows.indptr) == 5):
+            raise ValueError("Her profil tam beş farklı seçim içermeli.")
+        picks = torch.as_tensor(R_rows.indices.reshape(-1, 5), dtype=torch.long, device=self.cihaz)
+        h = torch.cat([encode(self.model, batch) for batch in picks.split(24)])
+        return (h @ self.model.film_vektorleri().T).float().cpu().numpy()
+
+
+class Komsular:
+    def __init__(self, graph):
+        self.graph = graph
+
+    def score(self, R_rows, self_idx=None):
+        return (R_rows @ self.graph.T).toarray()
+
+
+def evaluation_set(groups, n_film):
+    picks, truth = draw(groups)
+    users = np.arange(len(picks))
+    inputs = pd.DataFrame({"user": users.repeat(5), "item": picks.ravel(), "rating": 1.0})
+    targets = pd.DataFrame({"user": users, "item": truth}).explode("item").astype({"item": int})
+    targets["rating"] = 4.0
+    return to_csr(inputs, len(users), n_film), targets, users
+
+
+def evaluate(model, profiles):
+    result = evaluate_ranking(model, *profiles, k=10, rel_threshold=4.0, batch=256)
+    # Sadece beş girdiden hesaplanan popülerlik eğitim kataloğunu temsil etmez.
+    result.pop("head_share")
+    return result
 
 
 def oto_hassasiyet(cihaz: torch.device):
@@ -139,7 +149,8 @@ def main() -> int:
     a = ap.parse_args()
 
     p, seed = params(), params()["seed"]
-    rel = p["model"]["rel_threshold"]
+    if a.uzunluk < 5:
+        ap.error("Beş seçim için --uzunluk en az 5 olmalı.")
     if a.kucuk:
         a.uzunluk, a.boyut, a.max_epoch, a.knn_atla, a.alt_kume = 50, 32, 2, True, 3000
     deneme = a.alt_kume > 0
@@ -151,25 +162,19 @@ def main() -> int:
     # --- 1) Veri ------------------------------------------------------------------------------------------
     n_kullanici = len(pd.read_parquet(INTERIM / "users.parquet", columns=["user"]))
     n_film = len(pd.read_parquet(INTERIM / "items_ml.parquet", columns=["item"]))
-    fit = pd.read_parquet(PROCESSED / "ratings_fit.parquet")
-    val = pd.read_parquet(PROCESSED / "ratings_val.parquet")
-    test = pd.read_parquet(PROCESSED / "ratings_test.parquet")
-    eval_users = pd.read_parquet(PROCESSED / "eval_users.parquet")["user"].to_numpy()
-    # train.py ile ayni secim: ayni tohumla eval kullanicilarindan 5.000 ayar kullanicisi
-    tune_users = np.sort(np.random.default_rng(seed).choice(eval_users, size=p["model"]["tune_users"],
-                                                             replace=False))
-    # fit + val: fit her kullanicida val'den once geldigi icin kullaniciya gore kararli siralama zamani korur
-    fit_val = pd.concat([fit, val], ignore_index=True).sort_values("user", kind="stable")
-
-    d_fit, d_fv = Diziler(fit, n_kullanici), Diziler(fit_val, n_kullanici)
-    R_fit, _ = matrices(fit, n_kullanici, n_film)
-    R_fv, T_fv = matrices(fit_val, n_kullanici, n_film)
+    events = pd.read_parquet(INTERIM / "ratings.parquet", columns=["user", "item", "rating", "ts"])
+    n_val, n_test = (100, 200) if deneme else (p["model"]["tune_users"], 10_000)
+    fit, val, test = holdout(events, n_val, n_test)
+    del events
+    validation = evaluation_set(val, n_film)
+    evaluation = evaluation_set(test, n_film)
+    d_fit = Diziler(fit, n_kullanici)
     egitim_kullanicilari = np.flatnonzero(d_fit.uzunluk() >= 2)
     if deneme:
         egitim_kullanicilari = np.sort(rng.choice(egitim_kullanicilari, a.alt_kume, replace=False))
-        tune_users, eval_users = tune_users[:1000], eval_users[:1000]
-    log.info("%d film | %s egitim kullanicisi | %d ayar | %d test kullanicisi", n_film,
-             f"{len(egitim_kullanicilari):,}", len(tune_users), len(eval_users))
+        fit = fit.loc[fit.user.isin(egitim_kullanicilari)]
+    log.info("%d film | %d eğitim | %d doğrulama | %d test kullanıcısı", n_film,
+             len(egitim_kullanicilari), len(val), len(test))
 
     # --- 2) Model -----------------------------------------------------------------------------------------
     Sinif = SASRec if a.model == "sasrec" else HSTU
@@ -199,8 +204,7 @@ def main() -> int:
             opt.step()
             kayiplar.append(kayip.item())
 
-        v = evaluate_ranking(Puanlayici(model, d_fit, a.uzunluk, cihaz), R_fit, val, tune_users, k=10,
-                             rel_threshold=rel)["ndcg@10"]
+        v = evaluate(Puanlayici(model, cihaz), validation)["ndcg@10"]
         sure = time.time() - t0
         gecmis.append({"epoch": epoch, "kayip": float(np.mean(kayiplar)), "val_ndcg": v, "sure_sn": sure})
         log.info("epoch %3d | kayip %.4f | val NDCG@10 %.4f | %.0f sn", epoch, np.mean(kayiplar), v, sure)
@@ -216,22 +220,22 @@ def main() -> int:
 
     # --- 4) Test (BIR KEZ) --------------------------------------------------------------------------------
     model.load_state_dict(en_iyi_durum)
-    e = evaluate_ranking(Puanlayici(model, d_fv, a.uzunluk, cihaz), R_fv, test, eval_users, k=10, rel_threshold=rel)
+    e = evaluate(Puanlayici(model, cihaz), evaluation)
     nn_kullanici = e.pop("per_user")
     log.info("TEST %s NDCG@10 = %.4f (en iyi epoch %d)", a.model, e["ndcg@10"], en_iyi_epoch)
 
-    sonuc = {"model": a.model, "ayarlar": {**ayar, "parti": a.parti, "lr": a.lr, "alt_kume": a.alt_kume},
+    sonuc = {"model": a.model, "protocol": "unordered_five", "profile_seed": SEED,
+             "train_users": len(egitim_kullanicilari), "validation_users": len(val),
+             "ayarlar": {**ayar, "parti": a.parti, "lr": a.lr, "alt_kume": a.alt_kume},
              "cihaz": str(cihaz), "en_iyi_epoch": en_iyi_epoch, "val_ndcg@10": en_iyi, "test": e}
 
     # --- 5) Ayni kullanicilarda Item-KNN ile karsilastirma ------------------------------------------------
     if not a.knn_atla:
-        from filmrec.models.knn import ItemKNN
-        from filmrec.models.similarity import compute_components
-        cf = read_json(REPORTS / "train" / "best_params.json")["best_cf"]
-        log.info("Item-KNN hesaplaniyor (k=%d, lambda=%g, tau=%s)", cf["k"], cf["shrink"], cf["tau"])
-        C = compute_components(R_fv, None, None)
-        knn = ItemKNN(C, k=cf["k"], shrink=cf["shrink"], gamma=0.0, tau=cf["tau"]).fit(R_fv, ts=T_fv)
-        k_e = evaluate_ranking(knn, R_fv, test, eval_users, k=10, rel_threshold=rel)
+        from filmrec.models.similarity import compute_components, neighbor_graph
+        train_matrix = to_csr(fit, n_kullanici, n_film)
+        components = compute_components(train_matrix, None, None)
+        knn = Komsular(neighbor_graph(components, k=50, shrink=100.0, gamma=0.0))
+        k_e = evaluate(knn, evaluation)
         knn_kullanici = k_e.pop("per_user")
         sonuc["item_knn_test"] = k_e
         sonuc["bootstrap_model_eksi_knn"] = paired_bootstrap(nn_kullanici, knn_kullanici,
@@ -239,7 +243,7 @@ def main() -> int:
         log.info("Item-KNN NDCG@10 = %.4f | fark %+.4f", k_e["ndcg@10"], sonuc["bootstrap_model_eksi_knn"]["diff"])
 
     # --- 6) Kaydet ----------------------------------------------------------------------------------------
-    cikis = KLASOR / "sonuclar" / (a.model + ("_deneme" if deneme else ""))
+    cikis = KLASOR / "sonuclar_sirasiz" / (a.model + ("_deneme" if deneme else ""))
     cikis.mkdir(parents=True, exist_ok=True)
     write_json(cikis / "metrics.json", sonuc)
     pd.DataFrame(gecmis).to_csv(cikis / "gecmis.csv", index=False)

@@ -42,7 +42,7 @@ def compact(model, x):
     # Soldaki boşluklar maskeli. SASRec'te gerçek konumlar 195..199, HSTU göreli konum kullanır.
     if isinstance(model, SASRec):
         h = model.film_emb(x) * model.boyut**0.5 + model.konum_emb.weight[-5:]
-        mask = torch.ones(5, 5, dtype=torch.bool).triu(1)
+        mask = torch.ones(5, 5, dtype=torch.bool, device=x.device).triu(1)
         return model.son_norm(model.bloklar(h, mask=mask)[:, -1])
     return model(x, torch.zeros_like(x))[:, -1]
 
@@ -51,7 +51,7 @@ def encode(model, picks):
     canon = torch.sort(picks.long(), dim=1).values
     if canon.shape[1] != 5 or (canon[:, 1:] == canon[:, :-1]).any() or canon.min() < 0:
         raise ValueError("Beş farklı film gerekli.")
-    x = (canon[:, PERM] + 1).reshape(-1, 5)
+    x = (canon[:, PERM.to(canon.device)] + 1).reshape(-1, 5)
     # Son skor doğrusal. 120 ayrı katalog çarpımı yerine gizli durumların ortalamasını kullan.
     return compact(model, x).reshape(len(picks), 120, -1).mean(1)
 

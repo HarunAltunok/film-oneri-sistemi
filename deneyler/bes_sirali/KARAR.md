@@ -1,5 +1,7 @@
 # Perde · 50 KNN + 20 SASRec
 
+[Güncel sırasız değerlendirme](SIRASIZ.md) 255 kişinin saklı beğenilerini ölçüyor. Aşağıdaki zaman sıralı sonuçlar önceki deneyin kaydıdır.
+
 14 Aralık 2026 · Yerel Python motoru · `only_sasrec`
 
 ## Sunumda anlatılacak akış

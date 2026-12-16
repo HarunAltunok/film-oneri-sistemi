@@ -1,0 +1,387 @@
+.filmTrack,
+.filmTrack:after,
+.frameDust,
+.filmTrack video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.filmTrack {
+  isolation: isolate;
+  background: #0c0b0d;
+  overflow: hidden;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.58s ease-out;
+}
+.filmTrack video {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+.filmTrack:after {
+  content: "";
+  background:
+    linear-gradient(90deg, #090a0cf7 0%, #0b0b0ebb 37%, #0b0b0e23 86%),
+    linear-gradient(
+      0deg,
+      #0b090ce8,
+      transparent 25%,
+      transparent 75%,
+      #0c090cb0
+    );
+}
+.filmByline {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+.rolling .filmTrack,
+.rolling .filmByline {
+  opacity: 1;
+}
+.rolling .credit:not(.filmByline) {
+  opacity: 0;
+}
+.frameDust {
+  z-index: 1;
+  mix-blend-mode: screen;
+}
+.rolling.resolving .filmTrack,
+.rolling.resolving .filmByline {
+  opacity: 0;
+  transition: opacity 2.03s ease;
+}
+.rolling.resolving .credit:not(.filmByline) {
+  opacity: 1;
+  transition: opacity 1s 1.05s;
+}
+#son.rolling.resolving .filmTrack {
+  transition: opacity 2.3s ease;
+}
+#son .filmTrack video,
+#niyet .filmTrack video,
+#zaman .filmTrack video {
+  left: 29%;
+  width: 75%;
+  mask-image: linear-gradient(90deg, transparent, #000 36%);
+  filter: sepia(0.19);
+}
+#son .filmTrack video {
+  left: 36%;
+  width: 72%;
+  filter: sepia(0.17) contrast(1.04);
+}
+#son .filmTrack:after {
+  background:
+    linear-gradient(92deg, #09080afa 6%, #100d10ac 51%, #120e1148),
+    linear-gradient(0deg, #08080af5 0%, #0a080b44 74%, #0b090aba);
+}
+#son h2 {
+  text-shadow: 0 3px 30px #110905ac;
+}
+#acilis .filmTrack {
+  background:
+    radial-gradient(ellipse at 20% 70%, #3c1f1e, transparent 48%), #09090d;
+}
+#acilis .filmTrack video {
+  width: 114%;
+  height: 118%;
+  left: 13%;
+  top: -10%;
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+  filter: sepia(0.3) contrast(1.06);
+}
+#acilis .filmTrack:after {
+  background:
+    linear-gradient(90deg, #0b090ada 3%, #1b0f11a3 27%, #100b0b30 68%),
+    linear-gradient(0deg, #070709b3, transparent 42%);
+}
+#youtube .filmTrack:after,
+#demo .filmTrack:after {
+  background:
+    linear-gradient(100deg, #09090cda, #0a090b72),
+    linear-gradient(0deg, #08070beb, #0b0b0e69 55%, #08080c92);
+}
+#youtube .cascade > div,
+#demo .inside {
+  text-shadow: 0 2px 16px #000;
+}
+#demo .filmTrack video {
+  filter: sepia(0.44);
+}
+#perm .filmTrack video,
+#pop .filmTrack video,
+#kesif .filmTrack video {
+  filter: sepia(0.18) brightness(0.54);
+}
+#perm .filmTrack:after,
+#pop .filmTrack:after,
+#kesif .filmTrack:after {
+  background:
+    linear-gradient(100deg, #100c0dc0, #0b0d10a4 44%, #09090dc2),
+    linear-gradient(0deg, #09090be6, transparent 76%, #0908088a);
+}
+#kesif.shown .filmTrack {
+  opacity: 0.32;
+}
+#dongu .filmTrack video {
+  filter: saturate(0.64);
+  opacity: 0.42;
+}
+#dongu .filmTrack:after {
+  background: linear-gradient(115deg, #130e11dc, #09090a88 60%, #07151ba2);
+}
+#harita .filmTrack video,
+#graf .filmTrack video {
+  left: 36%;
+  width: 66%;
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+#harita .filmTrack video {
+  object-fit: contain;
+}
+#harita .filmTrack:after,
+#graf .filmTrack:after {
+  background:
+    linear-gradient(90deg, #100d10f0, #110d10cc 41%, #09090c1a 80%),
+    linear-gradient(0deg, #08080adc, transparent 55%, #0a0a0f7a);
+}
+:is(#harita, #graf).rolling :is(.viewport, #sky) {
+  transition: opacity 1.3s 0.42s;
+}
+:is(#harita, #graf).rolling.projecting :is(.viewport, #sky) {
+  opacity: 0.06;
+  transition: opacity 0.32s;
+}
+:is(#harita, #graf).rolling.projecting :is(figcaption, #skylabel) {
+  opacity: 0;
+}
+#harita .filmByline,
+#graf .filmByline {
+  bottom: calc(var(--bar) + 1.2vh);
+}
+body.still .filmTrack,
+body.still .frameDust {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .filmTrack video {
+    opacity: 0.55;
+  }
+  .filmByline {
+    display: none;
+  }
+}
+.stillSet,
+.stillSet > i,
+.stillSet:after,
+.rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stillSet {
+  z-index: -3;
+  overflow: hidden;
+  background: #0b0b0e;
+  isolation: isolate;
+}
+.stillSet i {
+  background: var(--picture) center/cover;
+  opacity: 0;
+}
+.stillSet i:first-child {
+  opacity: 1;
+}
+.stillSet:after {
+  content: "";
+  background:
+    linear-gradient(95deg, #0a090ce8, #09080c83 58%, #09080c27),
+    linear-gradient(0deg, #07070de0, transparent 40%, #07070b54);
+}
+body:not(.still) .active .stillSet i + i {
+  animation: expose 24s ease-in-out var(--delay) infinite backwards;
+}
+body:not(.still) .active .stillSet.duo i + i {
+  animation: expose 19s ease-in-out 7s infinite backwards;
+}
+@keyframes expose {
+  0%,
+  41%,
+  100% {
+    opacity: 0;
+  }
+  7%,
+  33.5% {
+    opacity: 1;
+  }
+}
+:is(#aglar, #egitim, #quiz, #yol, #kayit, #demo, #puan) .stillSet:after {
+  background:
+    linear-gradient(90deg, #0c080bd9, #0c090d81 90%),
+    linear-gradient(0deg, #070609cf, #07060938 67%, #0705095c);
+}
+#quiz .options > div {
+  border-color: #ffffff55;
+}
+#quiz .inside,
+#aglar .inside,
+#egitim .inside,
+#yol .inside,
+#kayit .inside,
+#puan .inside {
+  text-shadow: 0 2px 16px #0008;
+}
+#son .stillSet:after {
+  background:
+    linear-gradient(105deg, #09090cec, #08090cb0 55%, #1110162e),
+    linear-gradient(0deg, #09080dd9, transparent 68%);
+}
+#youtube .stillSet:after {
+  background:
+    linear-gradient(95deg, #010703de, #0509049c 55%, #01060328),
+    linear-gradient(0deg, #020905ef, #02060440 65%, #02070459);
+}
+#youtube .inside {
+  text-shadow: 0 2px 15px #000;
+}
+#youtube h2 em,
+#youtube .cap {
+  color: #bcffac;
+}
+#youtube .cascade > div {
+  border-color: #b8ffacb8;
+}
+#youtube .cascade > div + div:before {
+  color: #c2ffb9;
+}
+#youtube .rain {
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0.79;
+  mask-image: linear-gradient(
+    0deg,
+    transparent,
+    black 11%,
+    #0007 41%,
+    #0005 60%,
+    black 87%,
+    transparent
+  );
+  mix-blend-mode: screen;
+}
+#youtube .cascade > div {
+  background: linear-gradient(#001204bf, transparent);
+  padding-left: 0.24em;
+}
+#youtube .inside > p {
+  width: fit-content;
+  background: #020c05ba;
+  padding: 0.12em 0.48em 0.2em 0;
+}
+#youtube .cap {
+  background: #011007ac;
+  width: fit-content;
+}
+#youtube .stillSet i {
+  filter: brightness(0.82);
+}
+#youtube.active .rain {
+  animation: rainMix 24s ease-in-out infinite;
+}
+@keyframes rainMix {
+  0%,
+  24%,
+  100% {
+    opacity: 0.95;
+  }
+  35%,
+  88% {
+    opacity: 0.32;
+  }
+}
+#youtube .credit {
+  color: #d7f8df;
+}
+#sasrec .filmTrack video,
+#dagitim .filmTrack video {
+  left: 39%;
+  width: 65%;
+  mask-image: linear-gradient(90deg, transparent, #000 31%);
+  filter: sepia(0.12);
+}
+:is(#dagitim, #sasrec).rolling .viewport {
+  transition: opacity 1.28s 0.41s;
+}
+:is(#dagitim, #sasrec).rolling.projecting .viewport {
+  opacity: 0.05;
+  transition: opacity 0.32s;
+}
+:is(#dagitim, #sasrec).rolling.projecting figcaption {
+  opacity: 0;
+}
+:is(#acilis, #niyet, #demo) .filmTrack {
+  z-index: -1;
+}
+body.still .rain {
+  visibility: hidden;
+}
+@media (max-aspect-ratio: 1/1) {
+  .stillSet {
+    filter: brightness(0.6);
+  }
+}
+#sasrec.projecting .weights {
+  opacity: 0;
+}
+#sasrec .weights {
+  transition: opacity 0.5s;
+}
+#soru .stillSet i:first-child,
+#soru .stillSet i:nth-child(2) {
+  width: 84%;
+  left: 16%;
+  mask-image: linear-gradient(90deg, transparent, #000 22%);
+}
+#youtube .rain {
+  filter: brightness(1.38) saturate(1.18);
+}
+#youtube .stillSet i:not(:first-child) {
+  filter: brightness(0.94);
+}
+#harita .filmTrack video {
+  mask-image:
+    linear-gradient(90deg, transparent, #000 22%),
+    linear-gradient(
+      0deg,
+      transparent 14%,
+      black 28%,
+      black 73%,
+      transparent 86%
+    );
+  mask-composite: intersect;
+}
+body:not(.still) .active .stillSet:not(.duo) i:nth-child(2) {
+  animation-name: middleFrame;
+}
+@keyframes middleFrame {
+  0%,
+  46%,
+  100% {
+    opacity: 0;
+  }
+  7%,
+  41% {
+    opacity: 1;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  #son .stillSet i {
+    width: 83%;
+    left: 17%;
+    mask-image: linear-gradient(90deg, transparent, #000 20%);
+  }
+}

@@ -46,3 +46,11 @@ CLAUDE.md
 /model/
 /Perde.html
 /Perde-Sunum.html
+
+# Sırasız doğrulama ile yeni eğitim çıktıları, dağıtım paketinden ayrı.
+/deneyler/sinir_agi/sonuclar_sirasiz/
+
+# Yerel film kesitleri, ayrı Sites deposu ve paketlenmiş sunum
+/PerdeVideolar/
+/sites/perde-grup9/
+/perde/portal/dist/

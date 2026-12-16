@@ -2,11 +2,11 @@
 
 EBLG463 Yapay Zekâ ve Makine Öğrenimi, Grup 9
 
-[HTML sunumu](site/sunum.html) · [Çalıştırma ve prova](perde/README.md) · [Mimari](perde/MIMARI.md) · [Karşılaştırma](deneyler/bes_sirali/KARAR.md) · [Tarayıcı kontrolleri](perde/SUNUM.md)
+[Nihai proje ve sunum V7](perde/portal/README.md) · [27 sahnelik senaryo](perde/portal/Perde-Senaryo-v7.md) · [Önceki HTML sunumu](site/sunum.html) · [Çalıştırma ve prova](perde/README.md) · [Mimari](perde/MIMARI.md) · [Karşılaştırma](deneyler/bes_sirali/KARAR.md) · [Tarayıcı kontrolleri](perde/SUNUM.md)
 
 Beş film seçimiyle Perde, en fazla 50 hibrit KNN adayına 20 farklı SASRec adayı ekler. 34 özellikli LambdaRank adayları sıralar. İlk sekiz film korunur, kalan iki konum seçimlerin temsiline göre belirlenir. Ana modelin dışındaki bir film seçildiğinde geniş katalogdaki dengeli KNN çalışır.
 
-Puan matrisine girmeyen 209 uygun profilde, önceki 50 adaylı sürüm 38, yeni sürüm 56 isabetli liste verdi. Bu karşılaştırma sonraki yüksek puanları ölçer. Aşağıdaki klasik deneyler farklı bir protokol kullanır.
+[Güncel beş film değerlendirmesinde](deneyler/bes_sirali/SIRASIZ.md) tarih kullanmadan beş favori seçiyoruz. Eğitim puan matrisi dışındaki 255 kişinin her biri için 10 çekilişte, saklı beğenilerden en az birini ilk onda bulma oranı önceki sürümde %53,37, Perde’de %57,45. Aşağıdaki klasik deneyler farklı bir protokol kullanır.
 
 GitHub kaynaklarında örnek sonuç ve etkileşimli anlatım bulunur. Canlı kataloglu HTML dosyası işlenmiş verilerden yerelde üretilir. Perde kodu, belgeleri ve testlerinde OpenAI Codex, sunum görsellerinde OpenAI görsel üretimi kullanıldı.
 

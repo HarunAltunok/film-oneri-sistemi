@@ -1,8 +1,8 @@
 """SASRec ve HSTU sonuclarini yan yana koyar ve DOGRULAMA sonucuna gore birini secer.
 
 Kullanim:  python deneyler/sinir_agi/karsilastir.py
-Okur  : sonuclar/sasrec/metrics.json, sonuclar/hstu/metrics.json (egit.py'nin tam calistirma ciktilari)
-Yazar : sonuclar/secim.json
+Okur  : sonuclar_sirasiz/sasrec/metrics.json, sonuclar_sirasiz/hstu/metrics.json (egit.py'nin tam calistirma ciktilari)
+Yazar : sonuclar_sirasiz/secim.json
 
 Neden dogrulamaya gore? Test sonucuna bakarak model secersek test "deneme sinavina" donusur ve raporladigimiz
 test sayisi iyimser olur. Secim val ile yapilir, test yalnizca raporlanir (KNN'de de ayni kural).
@@ -11,7 +11,7 @@ import json
 import sys
 from pathlib import Path
 
-SONUC = Path(__file__).resolve().parent / "sonuclar"
+SONUC = Path(__file__).resolve().parent / "sonuclar_sirasiz"
 
 
 def main() -> int:
@@ -20,7 +20,9 @@ def main() -> int:
         f = SONUC / ad / "metrics.json"
         if f.exists():
             satirlar[ad] = json.loads(f.read_text())
-    if not satirlar:
+    if any(d.get("protocol") != "unordered_five" for d in satirlar.values()):
+        raise ValueError("Sadece sırasız beşli ölçümleri karşılaştırılabilir.")
+    if len(satirlar) != 2:
         print("Sonuc yok. Once egit.py'yi calistirin (bkz. README.md).")
         return 1
 

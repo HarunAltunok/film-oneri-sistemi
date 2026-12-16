@@ -129,3 +129,49 @@ def test_gamma_cold_changes_only_unrated_film_pairs():
     warm = np.ix_([0, 1, 3, 4], [0, 1, 3, 4])
     assert np.allclose(base[warm], cold[warm])              # puanli filmler arasi ayni
     assert np.abs(cold[2]).sum() > np.abs(base[2]).sum()    # yeni filmin benzerlikleri guclenir
+
+
+def _toy_films():
+    return pd.DataFrame({
+        "keywords": [["space", "alien"], ["space", "robot"], ["love", "wedding"], ["love", "paris"],
+                     ["space", "alien", "robot"]],
+        "genres_tmdb": [["Science Fiction"], ["Science Fiction"], ["Romance"], ["Romance"], ["Science Fiction"]],
+        "directors": [["A"], ["A"], ["B"], ["B"], ["A"]],
+        "cast": [["x", "y"], ["x"], ["z"], ["z", "w"], ["x"]],
+        "original_language": ["en"] * 5,
+        "year": pd.array([1990, 1995, 2000, 2001, 2022], dtype="Int64"),
+        "overview_en": ["aliens attack earth in space", "robots in space station", "a wedding love story",
+                        "love in paris romance", "aliens and robots fight in space"],
+    })
+
+
+@pytest.mark.parametrize("method", ["ridge", "knn", "ensemble"])
+def test_genome_predictor_follows_text_similarity(method):
+    from filmrec.models.genome_text import GenomePredictor, text_features
+    X = text_features(_toy_films())
+    G = np.array([[1, 0], [.9, .1], [0, 1], [.1, .9]], np.float32)       # 0-1 bilim kurgu, 2-3 romantik
+    m = GenomePredictor(method=method, pca_components=1, knn_k=2).fit(X[:4], G)
+    p = m.predict(X[4:])[0]                                              # film 4: uzay + uzayli + robot
+    assert p[0] > p[1]
+
+
+def test_recommender_new_releases_shelf(tmp_path):
+    items = pd.DataFrame({
+        "item": [0, 1, 2], "title": ["Eski A", "Eski B", "Yeni C"],
+        "title_en": [None] * 3, "title_tr": [None] * 3, "alt_title": [None] * 3,
+        "year": pd.array([2000, 2001, 2023], dtype="Int64"), "genres": [["Drama"]] * 3,
+        "genome_tags": [["x"], ["x"], ["x", "tahmini"]], "has_genome": [True, True, False],
+        "source": ["movielens", "movielens", "tmdb_new"], "poster_path": [None] * 3,
+        "n_ratings": [10, 5, 0], "pop_rank": [1, 2, 3], "vote_count": [0, 0, 900],
+    })
+    nb = pd.DataFrame({"item": [0, 1, 2, 2], "neighbor": [1, 0, 0, 1], "rank": [1, 1, 1, 2],
+                       "sim": [0.5, 0.5, 0.2, 0.1], "sim_cf": [0.5, 0.5, 0, 0], "sim_content": [0.1, 0.1, 0.8, 0.4],
+                       "n_common": [100, 100, 0, 0], "w_behavior": [0.9, 0.9, 0, 0]})
+    items.to_parquet(tmp_path / "items.parquet")
+    nb.to_parquet(tmp_path / "neighbors.parquet")
+    (tmp_path / "model_card.json").write_text(json.dumps({"global_mean": 3.5}))
+    rec = Recommender(tmp_path)
+    shelf = rec.new_releases({0: 5.0}, n=5)
+    assert [r["item"] for r in shelf] == [2] and shelf[0]["is_new"]
+    assert shelf[0]["because"][0]["kind"] == "icerik"                     # puani yok -> gerekce icerik
+    assert "tahmini" in shelf[0]["tags"]

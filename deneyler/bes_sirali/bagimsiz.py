@@ -10,37 +10,59 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from deneyler.bes_film import deney
+from deneyler.sinir_agi.besli import SEED, draw, favorites
 from deneyler.lambdarank import aday, dogrula
 from filmrec.config import INTERIM, RAW_DIR
-from filmrec.data.split import temporal_split
+from filmrec.models.metrics import paired_bootstrap
 
 from . import havuz, kiyas
 
 
-def unseen():
+def unseen(repeats=1):
     known = pd.read_parquet(INTERIM / "users.parquet", columns=["userId"]).userId
     items = pd.read_parquet(INTERIM / "items_ml.parquet", columns=["movieId", "item"])
-    with pd.read_csv(RAW_DIR / "ratings.csv", chunksize=1_000_000) as reader:
+    with pd.read_csv(RAW_DIR / "ratings.csv", usecols=["userId", "movieId", "rating"], chunksize=1_000_000) as reader:
         raw = pd.concat([chunk[~chunk.userId.isin(known)] for chunk in reader], ignore_index=True)
-    events = raw.merge(items, on="movieId", validate="many_to_one").rename(
-        columns={"timestamp": "ts", "userId": "user"}
+    events = raw.merge(items, on="movieId", validate="many_to_one").rename(columns={"userId": "user"})
+    groups = favorites(events)
+    assert set(groups).isdisjoint(known)
+    draws = [draw(groups, SEED + j) for j in range(repeats)]
+    info = dict(
+        outside=raw.userId.nunique(),
+        in_catalog=events.user.nunique(),
+        eligible=len(groups),
+        repeats=repeats,
+        seed=SEED,
+        threshold=4,
+        mean_targets=float(np.mean([len(g) - 5 for g in groups.values()])),
     )
-    events = events.sort_values(["user", "ts", "item"]).reset_index(drop=True)
-    split = temporal_split(events, 0.2, 0.1)
-    picks, targets, past = deney.profiles(events[split != "test"], events[split == "test"])
-    users = picks.index.intersection(targets.index).sort_values()
-    assert not users.isin(known).any()
-    assert all(past[u].isdisjoint(targets[u]) for u in users)
-    info = dict(outside=raw.userId.nunique(), in_catalog=events.user.nunique(), five=len(picks), eligible=len(users))
-    return np.sort(np.stack(picks.loc[users]), axis=1), [sorted(map(int, targets[u])) for u in users], info
+    return np.vstack([p for p, _ in draws]), [t for _, truth in draws for t in truth], info
 
 
-def evaluate(base, models, work):
+def summarize(frames, info):
+    # Her çekilişte kullanıcı sırası aynı. Güven aralığında örnekleme birimi kişi.
+    n = info["eligible"]
+    means, stats = {}, {}
+    for key, frame in frames.items():
+        assert len(frame) == n * info["repeats"]
+        means[key] = frame.groupby(np.arange(len(frame)) % n).mean()
+        stats[key] = means[key].mean().to_dict()
+        stats[key]["hits_per_draw"] = frame["hit@10"].to_numpy().reshape(-1, n).sum(1).astype(int).tolist()
+    pairs = [("only_sasrec", "perde"), ("mix70", "only_sasrec"), ("sasrec", "hstu")]
+    delta = {
+        f"{a}_minus_{b}": {
+            k: paired_bootstrap(means[a][k], means[b][k], n=5000, seed=SEED) for k in ("hit@10", "ndcg@10", "recall@10")
+        }
+        for a, b in pairs
+    }
+    return dict(sample=info, stats=stats, comparisons=delta)
+
+
+def evaluate(base, models, work, repeats=10):
     import lightgbm as lgb
     from .tek_ag import single
 
-    picks, truth, info = unseen()
+    picks, truth, info = unseen(repeats)
     print(info, flush=True)
     np.save(work / "outside_picks.npy", picks)
     dogrula.write(work / "outside_truth.json", truth)
@@ -53,7 +75,12 @@ def evaluate(base, models, work):
     for name in havuz.NETWORKS:
         with np.load(work / f"outside_{name}.npz") as saved:
             assert str(saved["sha256"]) == previous["networks"][name]["sha256"]
-    stats, frames, hashes = {}, {}, {}
+    frames, hashes = {}, {}
+    for i, name in enumerate(havuz.NETWORKS):
+        rows = kiyas.standalone(data, i, c.knn)
+        plan = np.broadcast_to(np.arange(10), (len(picks), 10))
+        _, frames[name], _ = kiyas.describe(rows, plan, picks)
+        hashes[name] = previous["networks"][name]["sha256"]
     for key in ("perde", "only_sasrec", "mix70"):
         if key == "perde":
             model = dogrula.load(base)
@@ -68,10 +95,8 @@ def evaluate(base, models, work):
             model = lgb.Booster(model_file=str(path))
             rows = data.rows(key) if key == "mix70" else single(c, work, "outside", data, 0)
         _, plan = dogrula.rank(model, rows)
-        stats[key], frames[key], ids = kiyas.describe(rows, plan, picks)
-        np.save(work / f"{key}_output.npy", ids)
-    delta = {key: kiyas.compare(frames["mix70"], frames[key]) for key in ("perde", "only_sasrec")}
-    return dict(sample=info, stats=stats, mix_minus=delta, hashes=hashes)
+        _, frames[key], _ = kiyas.describe(rows, plan, picks)
+    return dict(summarize(frames, info), hashes=hashes)
 
 
 if __name__ == "__main__":
@@ -84,8 +109,5 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
         work = Path(folder)
         result = evaluate(args.base, args.models, work)
-        from .motor import measure
-
-        result["timings"] = measure(args.base, args.models, work)
-        dogrula.write(args.out / "bagimsiz.json", result)
+        dogrula.write(args.out / "sirasiz.json", result)
         print(result["stats"], flush=True)

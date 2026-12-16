@@ -1,12 +1,13 @@
 # Sinir ağı denemesi: SASRec ve HSTU
 
-Bu klasör **ana projenin dışında** duran ek bir deney. Ana öneri sistemi KNN'dir (`src/filmrec/`).
-Burada iki modern sıralı sinir ağı aynı veriyle ve aynı kurallarla eğitilir, ardından KNN ile karşılaştırılır:
+[Güncel Perde ölçümünde](../bes_sirali/SIRASIZ.md) her iki ağı da yeniden eğitmeden, eğitim dışındaki 255 kişide aynı sırasız beşlilerle değerlendirdik. Mevcut ağırlıklar ve eski doğrulama sonuçları `sonuclar/` içinde korunuyor.
+
+Yeni eğitimlerde kullanıcı bazlı doğrulama ve test çalışır. Sıra yalnızca ağların eğitim hedefinde kullanılır.
 
 | Model | Yıl | Fikir |
 |---|---|---|
-| **SASRec** (tam cross-entropy ile) | 2018 / eğitim yöntemi 2023 | Transformer, kullanıcının izleme sırasını okuyup "sıradaki film"i tahmin eder |
-| **HSTU** | 2024 (Meta) | Öneri için yeniden tasarlanmış Transformer; filmler arasında geçen **süreyi** de kullanır |
+| **SASRec** (tam cross-entropy ile) | 2018 / eğitim yöntemi 2023 | Transformer, puanlama dizisini okuyup sıradaki puanlanan filmi tahmin eder |
+| **HSTU** | 2024 (Meta) | Öneri için yeniden tasarlanmış Transformer; puanlamalar arasında geçen **süreyi** de kullanır |
 
 Hangisinin kullanılacağına **doğrulama (val) sonucu** karar verir (`karsilastir.py`).
 
@@ -42,25 +43,7 @@ python -c "import torch; print(torch.cuda.is_available(), torch.cuda.get_device_
 
 ### 2. Veriyi hazırla
 
-**Yol A (önerilen):** Pipeline'ı çalıştırarak veriyi kendiniz üretin. MovieLens 25M (~250 MB) indirilir, filtrelenir ve
-zamana göre bölünür. TMDB anahtarı **gerekmez**.
-
-```powershell
-dvc repro split
-```
-
-**Yol B:** Harun'dan şu 6 dosyayı (~155 MB) alıp aynı klasörlere koyun:
-
-```
-data/interim/users.parquet
-data/interim/items_ml.parquet
-data/processed/ratings_fit.parquet
-data/processed/ratings_val.parquet
-data/processed/ratings_test.parquet
-data/processed/eval_users.parquet
-```
-
-İki yol da aynı dosyaları üretir; seçim tohumu (seed = 42) sabit olduğu için bölme birebir aynıdır.
+Proje kökünde `dvc repro filter` ile MovieLens verisini hazırlayın. Eğitim için `data/interim/` altında `users.parquet`, `items_ml.parquet` ve `ratings.parquet` gerekir. TMDB anahtarı gerekmez.
 
 ### 3. Önce kısa deneme (yaklaşık 1 dakika)
 
@@ -82,8 +65,6 @@ python deneyler/sinir_agi/egit.py --model hstu
 - 5 epoch boyunca iyileşme olmazsa eğitim kendiliğinden durur (erken durdurma, en fazla 100 epoch).
 - En sonda test ölçülür, ardından aynı kullanıcılarda Item-KNN hesaplanıp fark istatistiksel olarak test edilir.
   Bu son adım birkaç dakika sürer ve yaklaşık 4 GB RAM kullanır.
-- **Süre:** Bizim Mac'te (M serisi işlemci) verinin %12'siyle epoch başına ~30 sn ölçtük; tam veri ~8 kat büyük.
-  5070 Ti bundan hızlı olmalı. İlk epoch'un süresine bakıp toplamı tahmin edin (genelde 20–50 epoch).
 - **"CUDA out of memory" hatası** alırsanız `--parti 64` ekleyin.
 
 ### 5. Karşılaştır ve sonuçları gönder
@@ -92,32 +73,14 @@ python deneyler/sinir_agi/egit.py --model hstu
 python deneyler/sinir_agi/karsilastir.py
 ```
 
-Tablo ekrana yazılır ve doğrulamaya göre seçilen model `sonuclar/secim.json` dosyasına kaydedilir.
-**Harun'a şunları gönderin:**
+İki tam koşu tamamlanınca doğrulama NDCG@10 değerine göre seçim `sonuclar_sirasiz/secim.json` dosyasına yazılır. Yeni sonuçlar dağıtım ağırlıklarının üzerine yazılmaz.
 
-```
-deneyler/sinir_agi/sonuclar/secim.json
-deneyler/sinir_agi/sonuclar/sasrec/metrics.json   ve  gecmis.csv
-deneyler/sinir_agi/sonuclar/hstu/metrics.json     ve  gecmis.csv
-```
+## Doğrulama ve test
 
-`model.pt` dosyaları (model ağırlıkları, birkaç MB) git'e girmez. Web sitesinde kullanılmaları istenirse ayrıca
-gönderilir.
-
----
-
-## Adil karşılaştırma kuralları
-
-KNN ile **aynı** olanlar şunlar, sayıların yan yana konabilmesi bunlara bağlı:
-
-- Zamana dayalı bölme: her kullanıcının en eski ~%72 puanı eğitim, sonraki ~%8 doğrulama, en yeni ~%20 test.
-- Aynı 10.000 test kullanıcısı ve aynı 5.000 ayar kullanıcısı.
-- Aynı ölçüm fonksiyonu: `filmrec.models.metrics.evaluate_ranking`. NDCG@10 hesaplanır, puanı 4 ve üstü olan film "beğenildi" sayılır, izlenmiş filmler önerilmez.
-- Model seçimi ve erken durdurma yalnızca doğrulamada yapılır. Test en sonda **bir kez** ölçülür.
-
-Tek fark: sinir ağı yalnızca eğitim (fit) puanlarıyla eğitilir; testte kullanıcının fit + doğrulama geçmişine bakar.
-KNN ise fit + doğrulama ile yeniden kurulur. Bu fark sinir ağının aleyhinedir, yani sonuçlar onun için
-temkinli tarafta kalır.
+- En az altı farklı 4+ puanı olanlardan 5.000 doğrulama ve 10.000 test kullanıcısı seçilir. Bu kişilerin hiçbir kaydı eğitime girmez. Küçük denemede sayılar 100 ve 200 olur.
+- Diğer kişilerin puanlama dizileriyle eğitim yapılır. Doğrulama ve test için kişi başına bir sabit rastgele beşli seçilir. Diğer 4+ filmler hedeftir. Beş seçim hariç tüm katalog sıralanır. Puanlama tarihleri ölçüme girmez.
+- İki ağ da 120 dizilişi ortalar. HSTU’ya süre farkı sıfır verilir. Item-KNN aynı eğitim grubundan kurulur ve beş seçimin komşuluk puanlarını eşit ağırlıkla toplar.
+- Erken durdurma doğrulama NDCG@10 ile yapılır. En iyi tur yüklenip test bir kez ölçülür.
 
 ## Dosyalar
 
@@ -129,7 +92,9 @@ temkinli tarafta kalır.
 | `karsilastir.py` | İki modeli yan yana koyar, doğrulamaya göre seçer |
 | `test_modeller.py` | Birim testleri: çıktı boyutu, NaN yok, gelecek görülmüyor, hedef bir adım kaydırılmış (`pytest deneyler/sinir_agi`) |
 
-## Ön deneme (Mac, verinin %12'si, 6 epoch, 1.000 test kullanıcısı)
+## Arşiv · Eski zaman sıralı değerlendirme
+
+### Ön deneme (Mac, verinin %12'si, 6 epoch, 1.000 test kullanıcısı)
 
 Kodun öğrendiğini doğrulamak için yapıldı. **Bunlar nihai sonuç değildir.**
 

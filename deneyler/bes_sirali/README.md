@@ -1,5 +1,7 @@
 # SASRec ve HSTU ile beş sırasız seçim
 
+[Güncel sırasız değerlendirme](SIRASIZ.md) 255 kişinin saklı beğenilerini ölçüyor. Aşağıdaki zaman sıralı sonuçlar önceki deneyin kaydıdır.
+
 14 Aralık 2026 · Yerel Perde deneyi · 13.172 MovieLens filmi
 
 ## Güncel seçim
